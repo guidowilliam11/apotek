@@ -11,6 +11,7 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarSeparator,
+  SidebarTrigger,
 } from "@/components/ui/sidebar";
 import {
   Collapsible,
@@ -52,13 +53,14 @@ export function SidebarNav() {
 
   return (
     <>
-      <SidebarHeader className="p-4">
+      <SidebarHeader className="p-4 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
           <Button variant="ghost" size="icon" className="h-10 w-10 text-primary">
             <HeartPulse className="h-6 w-6" />
           </Button>
-          <span className="text-lg font-semibold">Apotek Ku</span>
+          <span className="text-lg font-semibold group-data-[collapsible=icon]:hidden">Apotek Ku</span>
         </Link>
+         <SidebarTrigger className="group-data-[collapsible=icon]:hidden group-data-[collapsible=offcanvas]:hidden md:flex" />
       </SidebarHeader>
       <SidebarContent className="p-2">
         <SidebarMenu>
@@ -124,14 +126,14 @@ export function SidebarNav() {
                     <span>Accounts</span>
                   </div>
                   <ChevronDown
-                    className={`h-4 w-4 transition-transform ${
+                    className={`h-4 w-4 transition-transform group-data-[collapsible=icon]:hidden ${
                       isAccountsOpen ? "rotate-180" : ""
                     }`}
                   />
                 </SidebarMenuButton>
               </CollapsibleTrigger>
             </SidebarMenuItem>
-            <CollapsibleContent className="ml-7 pl-2 border-l">
+            <CollapsibleContent className="ml-7 pl-2 border-l group-data-[collapsible=icon]:hidden">
               <SidebarMenuItem className="my-1">
                 <SidebarMenuButton
                   asChild
@@ -188,11 +190,11 @@ export function SidebarNav() {
             />
             <AvatarFallback>JD</AvatarFallback>
           </Avatar>
-          <div className="flex flex-col">
+          <div className="flex flex-col group-data-[collapsible=icon]:hidden">
             <span className="font-semibold">Jane Doe</span>
             <span className="text-xs text-muted-foreground">Owner</span>
           </div>
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex items-center gap-1 group-data-[collapsible=icon]:hidden">
             <Button variant="ghost" size="icon" className="h-8 w-8">
               <Settings className="h-4 w-4" />
             </Button>
