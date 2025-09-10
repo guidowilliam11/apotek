@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 
 type Product = {
   id: string;
@@ -9,6 +10,7 @@ type Product = {
   category: string;
   image: string | null;
   hint: string;
+  stock: number;
 };
 
 interface ProductCardProps {
@@ -42,7 +44,7 @@ const getInitials = (name: string) => {
 
 export function ProductCard({ product }: ProductCardProps) {
   return (
-    <Card className="flex flex-col cursor-pointer hover:shadow-lg transition-shadow">
+    <Card className={`flex flex-col cursor-pointer hover:shadow-lg transition-shadow ${product.stock === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}>
       <div className="p-2">
         <div className={`aspect-square relative flex items-center justify-center rounded-md ${getCategoryColor(product.category)}`}>
             {product.image ? (
@@ -60,6 +62,9 @@ export function ProductCard({ product }: ProductCardProps) {
                     </AvatarFallback>
                 </Avatar>
             )}
+             <Badge variant={product.stock > 10 ? "default" : "destructive"} className="absolute top-1 right-1">
+                Stock: {product.stock}
+            </Badge>
         </div>
       </div>
       <CardContent className="p-2 flex-grow">

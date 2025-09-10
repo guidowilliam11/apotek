@@ -13,11 +13,11 @@ import {
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
-export function PaymentDialog() {
+export function PaymentDialog({ total }: { total: number }) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button className="w-full">Checkout</Button>
+        <Button className="w-full" disabled={total <= 0}>Checkout</Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
@@ -29,7 +29,7 @@ export function PaymentDialog() {
         <div className="grid gap-4 py-4">
           <div className="flex justify-between items-center font-semibold">
             <span className="text-lg">Total Due:</span>
-            <span className="text-2xl text-primary">Rp 72.150</span>
+            <span className="text-2xl text-primary">Rp {total.toLocaleString("id-ID", {minimumFractionDigits: 0, maximumFractionDigits: 0})}</span>
           </div>
           <RadioGroup defaultValue="cash" className="grid grid-cols-2 gap-4">
             <div>

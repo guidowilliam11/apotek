@@ -71,7 +71,8 @@ export const products = [
     price: 15000,
     category: "Pain Relief",
     image: "https://picsum.photos/seed/med1/400/400",
-    hint: "pills medicine"
+    hint: "pills medicine",
+    stock: 8,
   },
   {
     id: "prod-02",
@@ -79,7 +80,8 @@ export const products = [
     price: 35000,
     category: "Antibiotics",
     image: "https://picsum.photos/seed/med2/400/400",
-    hint: "capsules medicine"
+    hint: "capsules medicine",
+    stock: 35,
   },
   {
     id: "prod-03",
@@ -87,7 +89,8 @@ export const products = [
     price: 85000,
     category: "Vitamins",
     image: null,
-    hint: "vitamins supplement"
+    hint: "vitamins supplement",
+    stock: 12,
   },
   {
     id: "prod-04",
@@ -95,7 +98,8 @@ export const products = [
     price: 25000,
     category: "Cold & Flu",
     image: "https://picsum.photos/seed/med4/400/400",
-    hint: "syrup medicine"
+    hint: "syrup medicine",
+    stock: 50,
   },
   {
     id: "prod-05",
@@ -103,7 +107,8 @@ export const products = [
     price: 12000,
     category: "First Aid",
     image: "https://picsum.photos/seed/med5/400/400",
-    hint: "first aid"
+    hint: "first aid",
+    stock: 150,
   },
   {
     id: "prod-06",
@@ -111,7 +116,8 @@ export const products = [
     price: 18000,
     category: "Pain Relief",
     image: "https://picsum.photos/seed/med6/400/400",
-    hint: "pills medicine"
+    hint: "pills medicine",
+    stock: 80,
   },
   {
     id: "prod-07",
@@ -119,7 +125,8 @@ export const products = [
     price: 22000,
     category: "Digestion",
     image: null,
-    hint: "tablets medicine"
+    hint: "tablets medicine",
+    stock: 0,
   },
   {
     id: "prod-08",
@@ -127,7 +134,8 @@ export const products = [
     price: 120000,
     category: "Skincare",
     image: "https://picsum.photos/seed/med8/400/400",
-    hint: "skincare product"
+    hint: "skincare product",
+    stock: 25,
   },
 ];
 
