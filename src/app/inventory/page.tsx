@@ -4,7 +4,6 @@
 import { useEffect, useState } from "react";
 import { getInventory } from "@/lib/firebase/services";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -20,8 +19,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { PlusCircle, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { AddProductDialog } from "./components/add-product-dialog";
 
 type InventoryItem = {
   id: string;
@@ -36,14 +36,20 @@ type InventoryItem = {
 
 export default function InventoryPage() {
   const [inventoryData, setInventoryData] = useState<InventoryItem[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const fetchInventory = async () => {
+    const data = await getInventory();
+    setInventoryData(data as InventoryItem[]);
+  };
 
   useEffect(() => {
-    async function fetchData() {
-      const data = await getInventory();
-      setInventoryData(data as InventoryItem[]);
-    }
-    fetchData();
+    fetchInventory();
   }, []);
+  
+  const handleProductAdded = () => {
+    fetchInventory();
+  }
 
   const getBadgeVariant = (status: string) => {
     switch (status) {
@@ -57,6 +63,12 @@ export default function InventoryPage() {
         return "outline";
     }
   };
+  
+  const filteredInventory = inventoryData.filter(item => 
+    item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.sku.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.category.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
@@ -71,14 +83,9 @@ export default function InventoryPage() {
           <div className="flex w-full md:w-auto items-center gap-2 md:ml-auto">
             <div className="relative w-full md:w-64">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input type="search" placeholder="Search products..." className="pl-8" />
+                <Input type="search" placeholder="Search products..." className="pl-8" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
             </div>
-            <Button asChild size="sm" className="gap-1">
-              <a href="#">
-                <PlusCircle className="h-4 w-4" />
-                Add Product
-              </a>
-            </Button>
+            <AddProductDialog onProductAdded={handleProductAdded} />
           </div>
         </CardHeader>
         <CardContent>
@@ -95,7 +102,7 @@ export default function InventoryPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {inventoryData.map((item) => (
+              {filteredInventory.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell className="font-medium">{item.name}</TableCell>
                   <TableCell>{item.sku}</TableCell>

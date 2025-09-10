@@ -1,7 +1,7 @@
 
 'use server';
 import { db } from './client';
-import { collection, getDocs, writeBatch, doc } from 'firebase/firestore';
+import { collection, getDocs, writeBatch, doc, addDoc } from 'firebase/firestore';
 import { products, inventoryData, receivablesData, payablesData, taxKeluaranData, taxMasukanData, recentSales, criticalStock, chartData } from './seed-data';
 
 export async function getProducts() {
@@ -17,6 +17,39 @@ export async function getInventory() {
     const inventoryList = inventorySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     return inventoryList;
 }
+
+export async function addProduct(productData: Omit<any, 'id'>) {
+  try {
+    const inventoryRef = collection(db, 'inventory');
+    const productRef = collection(db, 'products');
+
+    // Add to inventory collection
+    const inventoryDocRef = await addDoc(inventoryRef, {
+        ...productData,
+        id: '', // Will be replaced by doc id, but need a placeholder
+    });
+    const inventoryId = inventoryDocRef.id;
+
+    // Add to products collection for POS
+    const productForPos = {
+        name: productData.name,
+        price: productData.price,
+        category: productData.category,
+        image: null, 
+        hint: productData.category.toLowerCase(),
+        stock: productData.stock,
+    };
+    const productDocRef = await addDoc(productRef, productForPos);
+    
+    // We can use the same ID for both for consistency if needed, but separate is fine
+    return { success: true, message: 'Product added successfully' };
+  } catch (error) {
+    console.error("Error adding product: ", error);
+    const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
+    return { success: false, message: `Error adding product: ${errorMessage}` };
+  }
+}
+
 
 export async function getReceivables() {
     const receivablesCol = collection(db, 'receivables');
