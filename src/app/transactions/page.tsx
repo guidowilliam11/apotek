@@ -10,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -26,7 +27,7 @@ import {
 } from "@/components/ui/accordion";
 import { format } from 'date-fns';
 import { Badge } from "@/components/ui/badge";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Search } from "lucide-react";
 
 type Transaction = {
   id: string;
@@ -46,6 +47,7 @@ type Transaction = {
 export default function TransactionsPage() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     async function fetchData() {
@@ -57,6 +59,16 @@ export default function TransactionsPage() {
     fetchData();
   }, []);
 
+  const filteredTransactions = transactions.filter(transaction => {
+    const lowercasedTerm = searchTerm.toLowerCase();
+    return (
+      transaction.id.toLowerCase().includes(lowercasedTerm) ||
+      format(transaction.date, 'PPP p').toLowerCase().includes(lowercasedTerm) ||
+      transaction.total.toString().includes(lowercasedTerm) ||
+      transaction.cart.some(item => item.name.toLowerCase().includes(lowercasedTerm))
+    )
+  });
+
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
       <Card>
@@ -65,6 +77,16 @@ export default function TransactionsPage() {
           <CardDescription>
             A list of all completed sales transactions. Click a row to view details.
           </CardDescription>
+          <div className="relative mt-4">
+            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input
+              type="search"
+              placeholder="Search by ID, date, amount, or item name..."
+              className="w-full pl-8"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
         </CardHeader>
         <CardContent>
             <div className="border rounded-md">
@@ -75,13 +97,13 @@ export default function TransactionsPage() {
                     <div className="col-span-1 text-right"></div>
                 </div>
                  <Accordion type="single" collapsible className="w-full">
-                    {transactions.map(transaction => (
+                    {filteredTransactions.map(transaction => (
                          <AccordionItem value={transaction.id} key={transaction.id} className="border-b last:border-b-0">
                             <AccordionTrigger className="hover:no-underline hover:bg-muted/50 p-0">
                                <div className="grid grid-cols-2 md:grid-cols-4 items-center w-full px-4 py-4 text-sm text-left">
-                                   <div className="font-medium md:col-span-1">
+                                   <div className="font-medium md:col-span-1 truncate" title={transaction.id}>
                                         <span className="md:hidden font-semibold mr-2">ID:</span>
-                                        ...{transaction.id.slice(-6)}
+                                        {transaction.id}
                                    </div>
                                    <div className="text-right md:text-left md:col-span-1">
                                         <span className="md:hidden font-semibold mr-2">Date:</span>
@@ -133,7 +155,7 @@ export default function TransactionsPage() {
                 </Accordion>
             </div>
             {isLoading && <p className="text-center mt-4">Loading transactions...</p>}
-            {!isLoading && transactions.length === 0 && <p className="text-center mt-4">No transactions found.</p>}
+            {!isLoading && filteredTransactions.length === 0 && <p className="text-center mt-4">No transactions found.</p>}
         </CardContent>
       </Card>
     </div>
