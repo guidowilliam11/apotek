@@ -18,6 +18,7 @@ type ActiveInput = 'qty' | 'discount' | 'price';
 export function Keypad({ selectedItem, onUpdateItem, onRemoveItem }: KeypadProps) {
     const [inputValue, setInputValue] = useState('');
     const [activeInput, setActiveInput] = useState<ActiveInput>('qty');
+    const [isNewInput, setIsNewInput] = useState(true);
     const inputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
@@ -35,6 +36,7 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem }: KeypadProps
                 default:
                     setInputValue('');
             }
+            setIsNewInput(true); 
         } else {
             setInputValue('');
         }
@@ -42,16 +44,18 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem }: KeypadProps
     
     const handleInput = (value: string) => {
         setInputValue(prev => {
-            const newInputValue = prev === '0' ? value : prev + value;
+            const newInputValue = isNewInput ? value : (prev === '0' ? value : prev + value);
             applyChange(newInputValue);
             return newInputValue;
         });
+        setIsNewInput(false);
     };
 
     const handleClear = () => {
         const newInputValue = '0';
         setInputValue(newInputValue);
         applyChange(newInputValue);
+        setIsNewInput(true);
     };
     
     const handleBackspace = () => {
@@ -60,13 +64,16 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem }: KeypadProps
             applyChange(newInputValue);
             return newInputValue;
         });
+        setIsNewInput(false);
     };
     
     const applyChange = (value: string) => {
         if (!selectedItem) return;
         
-        const numericValue = parseInt(value, 10);
-        if (isNaN(numericValue)) return;
+        let numericValue = parseInt(value, 10);
+        if (isNaN(numericValue)) {
+            numericValue = 0;
+        };
 
         switch (activeInput) {
             case 'qty':
@@ -121,10 +128,11 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem }: KeypadProps
         return () => {
             window.removeEventListener('keydown', handleKeyDown);
         };
-    }, [selectedItem, activeInput, onUpdateItem, onRemoveItem]);
+    }, [selectedItem, activeInput, onUpdateItem, onRemoveItem, isNewInput, inputValue]);
     
     const handleManualInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
+        setIsNewInput(false);
         setInputValue(value);
         applyChange(value);
     }
@@ -135,7 +143,7 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem }: KeypadProps
                 Qty
             </Button>
             <Button variant={activeInput === 'discount' ? 'default' : 'outline'} onClick={() => setActiveInput('discount')} className="col-span-1" disabled={!selectedItem}>
-                Disc
+                Disc %
             </Button>
             <Button variant={activeInput === 'price' ? 'default' : 'outline'} onClick={() => setActiveInput('price')} className="col-span-1" disabled={!selectedItem}>
                 Price
@@ -144,6 +152,7 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem }: KeypadProps
                 ref={inputRef}
                 value={inputValue} 
                 onChange={handleManualInputChange}
+                onFocus={() => setIsNewInput(true)}
                 className="col-span-1 text-right"
                 disabled={!selectedItem}
                 placeholder={activeInput}
