@@ -42,7 +42,7 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem, lastInputMeth
     }, [selectedItem, activeInput]);
     
     const handleInput = (value: string, method: LastInputMethod) => {
-        const isReset = lastInputMethod === 'productClick' && method === 'numpad';
+        const isReset = lastInputMethod === 'productClick' && (method === 'numpad' || method === 'keyboard');
         
         setInputValue(prev => {
             const newInputValue = isReset ? value : (prev === '0' ? value : prev + value);
