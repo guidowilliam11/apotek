@@ -3,7 +3,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { CartItem } from '../page';
 import { X } from "lucide-react";
 
@@ -18,6 +18,8 @@ type ActiveInput = 'qty' | 'discount' | 'price';
 export function Keypad({ selectedItem, onUpdateItem, onRemoveItem }: KeypadProps) {
     const [inputValue, setInputValue] = useState('');
     const [activeInput, setActiveInput] = useState<ActiveInput>('qty');
+    const lastInputTime = useRef<number>(0);
+    const inputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         if (selectedItem) {
@@ -40,7 +42,12 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem }: KeypadProps
     }, [selectedItem, activeInput]);
     
     const handleInput = (value: string) => {
-        const newInputValue = inputValue + value;
+        const currentTime = Date.now();
+        const isQuickSuccession = (currentTime - lastInputTime.current) < 1000; // 1 second threshold
+        lastInputTime.current = currentTime;
+
+        const newInputValue = isQuickSuccession && inputValue !== '0' ? inputValue + value : value;
+        
         setInputValue(newInputValue);
         applyChange(newInputValue);
     };
@@ -48,12 +55,14 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem }: KeypadProps
     const handleClear = () => {
         setInputValue('');
         applyChange('0');
+        lastInputTime.current = 0;
     };
     
     const handleBackspace = () => {
         const newInputValue = inputValue.slice(0, -1);
         setInputValue(newInputValue);
         applyChange(newInputValue || '0');
+        lastInputTime.current = 0;
     };
     
     const applyChange = (value: string) => {
@@ -87,15 +96,8 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem }: KeypadProps
             return;
         }
         
-        // Always start with a new number if an input is focused, or append otherwise
-        let newInputValue = (document.activeElement?.tagName === "INPUT" || inputValue === "0") ? btn : inputValue + btn;
-        
-        if(document.activeElement?.tagName === "INPUT"){
-           (document.activeElement as HTMLInputElement).blur();
-        }
-
-        setInputValue(newInputValue);
-        applyChange(newInputValue);
+        inputRef.current?.focus();
+        handleInput(btn);
     }
     
     useEffect(() => {
@@ -123,6 +125,12 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem }: KeypadProps
         };
     }, [selectedItem, inputValue, activeInput, onUpdateItem, onRemoveItem]);
     
+    const handleManualInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        setInputValue(value);
+        applyChange(value);
+        lastInputTime.current = 0; // Reset timer on manual change
+    }
 
     return (
         <div className="grid grid-cols-4 gap-2">
@@ -136,14 +144,13 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem }: KeypadProps
                 Price
             </Button>
              <Input 
+                ref={inputRef}
                 value={inputValue} 
-                onChange={(e) => {
-                    setInputValue(e.target.value);
-                    applyChange(e.target.value);
-                }}
+                onChange={handleManualInputChange}
                 className="col-span-1 text-right"
                 disabled={!selectedItem}
                 placeholder={activeInput}
+                onFocus={() => lastInputTime.current = 0}
             />
 
             {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0'].map((btn) => (
