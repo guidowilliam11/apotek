@@ -104,6 +104,11 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem, lastInputMeth
             handleClear();
             return;
         }
+
+        if (btn === 'X') {
+            handleBackspace();
+            return;
+        }
         
         inputRef.current?.focus();
         handleInput(btn, 'numpad');
@@ -140,6 +145,14 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem, lastInputMeth
         setInputValue(value);
         applyChange(value);
     }
+    
+    const keypadButtons = [
+        '1', '2', '3', 
+        '4', '5', '6', 
+        '7', '8', '9', 
+        'C', '0', 'X'
+    ];
+
 
     return (
         <div className="grid grid-cols-4 gap-2">
@@ -162,14 +175,17 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem, lastInputMeth
                 placeholder={activeInput}
             />
 
-            {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0'].map((btn) => (
-                <Button key={btn} variant="outline" className="h-12 text-lg" onClick={() => handleButtonClick(btn)} disabled={!selectedItem}>
-                    {btn}
+            {keypadButtons.map((btn) => (
+                <Button 
+                    key={btn} 
+                    variant="outline" 
+                    className="h-12 text-lg" 
+                    onClick={() => handleButtonClick(btn)} 
+                    disabled={!selectedItem}
+                >
+                    {btn === 'X' ? <X className="h-5 w-5" /> : btn}
                 </Button>
             ))}
-             <Button variant="outline" className="h-12" onClick={handleBackspace} disabled={!selectedItem}>
-                <X className="h-5 w-5" />
-            </Button>
         </div>
     );
 }
