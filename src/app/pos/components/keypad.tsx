@@ -38,6 +38,7 @@ export function Keypad({
     const [activeInput, setActiveInput] = useState<InputMode>('qty');
     const inputRef = useRef<HTMLInputElement>(null);
 
+    // Effect to update inputValue when the selected item or mode changes
     useEffect(() => {
         if (!isCheckoutMode && selectedItem) {
             switch (activeInput) {
@@ -58,20 +59,56 @@ export function Keypad({
             setInputValue('');
         }
     }, [selectedItem, activeInput, isCheckoutMode, amountPaid]);
+
+    // Effect to apply changes to the parent component when inputValue changes
+    useEffect(() => {
+        const applyChange = (value: string) => {
+            let numericValue = parseInt(value, 10);
+            if (isNaN(numericValue)) {
+                numericValue = 0;
+            };
+
+            if (isCheckoutMode) {
+                setAmountPaid(numericValue);
+                return;
+            }
+
+            if (!selectedItem) return;
+
+            switch (activeInput) {
+                case 'qty':
+                    const newQuantity = Math.min(Math.max(0, numericValue), selectedItem.stock);
+                    if (newQuantity === 0) {
+                        onRemoveItem(selectedItem.id);
+                    } else {
+                        onUpdateItem(selectedItem.id, { quantity: newQuantity });
+                    }
+                    break;
+                case 'discount':
+                    onUpdateItem(selectedItem.id, { discount: Math.max(0, Math.min(100, numericValue)) });
+                    break;
+                case 'price':
+                     onUpdateItem(selectedItem.id, { price: Math.max(0, numericValue) });
+                    break;
+            }
+        };
+
+        if (inputValue !== '') {
+            applyChange(inputValue);
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [inputValue, activeInput, isCheckoutMode, selectedItem?.id]);
     
     const handleInput = (value: string, method: LastInputMethod) => {
         const isReset = !isCheckoutMode && lastInputMethod === 'productClick' && (method === 'numpad' || method === 'keyboard');
         
-        setInputValue(prev => {
-            let newInputValue;
-            if (isCheckoutMode) {
-                 newInputValue = (prev === '0' ? value : prev + value);
-            } else {
-                 newInputValue = isReset ? value : (prev === '0' ? value : prev + value);
-            }
-            applyChange(newInputValue);
-            return newInputValue;
-        });
+        let newInputValue;
+        if (isCheckoutMode) {
+             newInputValue = (inputValue === '0' ? value : inputValue + value);
+        } else {
+             newInputValue = isReset ? value : (inputValue === '0' ? value : inputValue + value);
+        }
+        setInputValue(newInputValue);
         
         if (method !== lastInputMethod) {
             setLastInputMethod(method);
@@ -79,50 +116,14 @@ export function Keypad({
     };
 
     const handleClear = () => {
-        const newInputValue = '0';
-        setInputValue(newInputValue);
-        applyChange(newInputValue);
+        setInputValue('0');
         setLastInputMethod('numpad');
     };
     
     const handleBackspace = () => {
-        setInputValue(prev => {
-            const newInputValue = prev.length > 1 ? prev.slice(0, -1) : '0';
-            applyChange(newInputValue);
-            return newInputValue;
-        });
+        const newInputValue = inputValue.length > 1 ? inputValue.slice(0, -1) : '0';
+        setInputValue(newInputValue);
         setLastInputMethod('numpad');
-    };
-    
-    const applyChange = (value: string) => {
-        let numericValue = parseInt(value, 10);
-        if (isNaN(numericValue)) {
-            numericValue = 0;
-        };
-
-        if (isCheckoutMode) {
-            setAmountPaid(numericValue);
-            return;
-        }
-
-        if (!selectedItem) return;
-
-        switch (activeInput) {
-            case 'qty':
-                const newQuantity = Math.min(Math.max(0, numericValue), selectedItem.stock);
-                if (newQuantity === 0) {
-                    onRemoveItem(selectedItem.id);
-                } else {
-                    onUpdateItem(selectedItem.id, { quantity: newQuantity });
-                }
-                break;
-            case 'discount':
-                onUpdateItem(selectedItem.id, { discount: Math.max(0, Math.min(100, numericValue)) });
-                break;
-            case 'price':
-                 onUpdateItem(selectedItem.id, { price: Math.max(0, numericValue) });
-                break;
-        }
     };
     
     const handleButtonClick = (btn: string) => {
@@ -143,7 +144,7 @@ export function Keypad({
     }
 
     const handleQuickAdd = (amount: number) => {
-        setAmountPaid(amountPaid + amount);
+        setAmountPaid(prevAmount => prevAmount + amount);
     }
     
     useEffect(() => {
@@ -169,13 +170,13 @@ export function Keypad({
         return () => {
             window.removeEventListener('keydown', handleKeyDown);
         };
-    }, [selectedItem, activeInput, onUpdateItem, onRemoveItem, lastInputMethod, isDialogOpen, isCheckoutMode, amountPaid]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedItem, activeInput, lastInputMethod, isDialogOpen, isCheckoutMode, amountPaid]);
     
     const handleManualInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         setLastInputMethod('keyboard');
         setInputValue(value);
-        applyChange(value);
     }
     
     const keypadButtons = [

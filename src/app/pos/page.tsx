@@ -94,12 +94,12 @@ export default function PosPage() {
       const updatedSelectedItem = cart.find(item => item.id === selectedCartItem.id);
       if (!updatedSelectedItem) {
         setSelectedCartItem(cart.length > 0 ? cart[cart.length - 1] : null);
-        setLastInputMethod('productClick');
+        if(cart.length > 0) setLastInputMethod('productClick');
       } else {
          setSelectedCartItem(updatedSelectedItem);
       }
     }
-  }, [cart, isCheckoutMode]);
+  }, [cart, isCheckoutMode, selectedCartItem]);
 
 
   const handleAddToCart = (product: Product) => {
@@ -145,12 +145,11 @@ export default function PosPage() {
   };
 
   const handleRemoveFromCart = (id: string) => {
-    const newCart = cart.filter((item) => item.id !== id);
-    setCart(newCart);
+    setCart(prevCart => prevCart.filter((item) => item.id !== id));
   };
   
   const handleUpdateItem = (id: string, updates: Partial<CartItem>) => {
-    setCart(cart.map(item => item.id === id ? {...item, ...updates} : item))
+    setCart(prevCart => prevCart.map(item => item.id === id ? {...item, ...updates} : item))
   }
   
   const handleSelectItem = (item: CartItem) => {
