@@ -24,7 +24,7 @@ import { ProductCard } from "./components/product-card";
 import { PaymentDialog } from "./components/payment-dialog";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { Keypad } from "./components/keypad";
+import { Keypad, InputMode } from "./components/keypad";
 
 export type CartItem = {
   id: string;
@@ -35,11 +35,15 @@ export type CartItem = {
   discount: number; // Discount is a percentage
 };
 
+export type LastInputMethod = 'productClick' | 'numpad' | 'keyboard';
+
 export default function PosPage() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedCartItem, setSelectedCartItem] = useState<CartItem | null>(null);
+  const [lastInputMethod, setLastInputMethod] = useState<LastInputMethod>('productClick');
+
 
   const categories = ["All", ...new Set(products.map((p) => p.category))];
 
@@ -56,26 +60,35 @@ export default function PosPage() {
       setSelectedCartItem(null);
     } else if (selectedCartItem) {
       const updatedSelectedItem = cart.find(item => item.id === selectedCartItem.id);
-      setSelectedCartItem(updatedSelectedItem || null);
+      if (!updatedSelectedItem) {
+        setSelectedCartItem(cart.length > 0 ? cart[cart.length - 1] : null);
+        setLastInputMethod('productClick');
+      } else {
+         setSelectedCartItem(updatedSelectedItem);
+      }
     }
-  }, [cart, selectedCartItem]);
+  }, [cart]);
 
 
   const handleAddToCart = (product: typeof products[0]) => {
     if (product.stock <= 0) return;
     const existingItem = cart.find((item) => item.id === product.id);
+    let newItem: CartItem | undefined;
+
     if (existingItem) {
-      if (existingItem.quantity < product.stock) {
-        const newCart = cart.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-        setCart(newCart);
-        setSelectedCartItem(newCart.find(item => item.id === product.id)!);
-      }
+        if (existingItem.quantity < product.stock) {
+            const newCart = cart.map((item) =>
+                item.id === product.id
+                    ? { ...item, quantity: item.quantity + 1 }
+                    : item
+            );
+            setCart(newCart);
+            newItem = newCart.find(item => item.id === product.id);
+        } else {
+            newItem = existingItem;
+        }
     } else {
-      const newItem: CartItem = {
+      const newItemData: CartItem = {
         id: product.id,
         name: product.name,
         price: product.price,
@@ -83,22 +96,36 @@ export default function PosPage() {
         stock: product.stock,
         discount: 0,
       };
-      const newCart = [...cart, newItem];
+      const newCart = [...cart, newItemData];
       setCart(newCart);
-      setSelectedCartItem(newItem);
+      newItem = newItemData;
+    }
+    
+    if (newItem) {
+        if (selectedCartItem?.id !== newItem.id) {
+            setLastInputMethod('productClick');
+        } else {
+            // If the same item is clicked, it's an increment, so treat it as a productClick
+             setLastInputMethod('productClick');
+        }
+        setSelectedCartItem(newItem);
     }
   };
 
   const handleRemoveFromCart = (id: string) => {
     const newCart = cart.filter((item) => item.id !== id);
     setCart(newCart);
-    if (selectedCartItem?.id === id) {
-      setSelectedCartItem(newCart.length > 0 ? newCart[newCart.length - 1] : null);
-    }
   };
   
   const handleUpdateItem = (id: string, updates: Partial<CartItem>) => {
     setCart(cart.map(item => item.id === id ? {...item, ...updates} : item))
+  }
+  
+  const handleSelectItem = (item: CartItem) => {
+    if (selectedCartItem?.id !== item.id) {
+      setLastInputMethod('productClick');
+    }
+    setSelectedCartItem(item);
   }
 
   const subtotal = cart.reduce(
@@ -171,7 +198,7 @@ export default function PosPage() {
                   {cart.map((item) => (
                     <TableRow 
                       key={item.id} 
-                      onClick={() => setSelectedCartItem(item)}
+                      onClick={() => handleSelectItem(item)}
                       className={`cursor-pointer ${selectedCartItem?.id === item.id ? 'bg-accent' : ''}`}
                     >
                       <TableCell className="font-medium text-xs pr-1">
@@ -219,6 +246,8 @@ export default function PosPage() {
           selectedItem={selectedCartItem}
           onUpdateItem={handleUpdateItem}
           onRemoveItem={handleRemoveFromCart}
+          lastInputMethod={lastInputMethod}
+          setLastInputMethod={setLastInputMethod}
         />
         
         <PaymentDialog total={total} />
