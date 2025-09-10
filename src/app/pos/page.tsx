@@ -195,26 +195,35 @@ export default function PosPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {cart.map((item) => (
-                    <TableRow 
-                      key={item.id} 
-                      onClick={() => handleSelectItem(item)}
-                      className={`cursor-pointer ${selectedCartItem?.id === item.id ? 'bg-accent' : ''}`}
-                    >
-                      <TableCell className="font-medium text-xs pr-1">
-                        <p>{item.name}</p>
-                        {item.discount > 0 && (
-                          <Badge variant="secondary" className="font-normal">
-                            {item.discount}% off
-                          </Badge>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-center">{item.quantity}</TableCell>
-                      <TableCell className="text-right">
-                        Rp {(item.price * item.quantity).toLocaleString("id-ID")}
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                  {cart.map((item) => {
+                    const itemTotal = item.price * item.quantity;
+                    const itemDiscount = (itemTotal * item.discount) / 100;
+                    return (
+                        <TableRow 
+                          key={item.id} 
+                          onClick={() => handleSelectItem(item)}
+                          className={`cursor-pointer ${selectedCartItem?.id === item.id ? 'bg-accent' : ''}`}
+                        >
+                          <TableCell className="font-medium text-xs pr-1">
+                            <p>{item.name}</p>
+                            {item.discount > 0 && (
+                              <Badge variant="secondary" className="font-normal">
+                                {item.discount}% off
+                              </Badge>
+                            )}
+                          </TableCell>
+                          <TableCell className="text-center">{item.quantity}</TableCell>
+                          <TableCell className="text-right">
+                             <div>Rp {itemTotal.toLocaleString("id-ID")}</div>
+                            {item.discount > 0 && (
+                                <div className="text-xs text-destructive">
+                                -Rp {itemDiscount.toLocaleString("id-ID", {minimumFractionDigits: 0, maximumFractionDigits: 0})}
+                                </div>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                    )
+                  })}
                 </TableBody>
               </Table>
             ) : (
@@ -255,3 +264,4 @@ export default function PosPage() {
     </div>
   );
 }
+
