@@ -51,7 +51,6 @@ const productSchema = z.object({
   category: z.string().min(1, "Please select a category."),
   stock: z.coerce.number().int().min(0, "Stock must be a positive number."),
   price: z.coerce.number().min(0, "Price must be a positive number."),
-  status: z.string(),
   expiry: z.date({
     required_error: "An expiry date is required.",
   }),
@@ -74,20 +73,12 @@ export function AddProductDialog({ onProductAdded }: AddProductDialogProps) {
       category: "",
       stock: 0,
       price: 0,
-      status: "In Stock",
     },
   });
   
   const onSubmit = async (values: z.infer<typeof productSchema>) => {
     setIsLoading(true);
     const expiryDate = format(values.expiry, "yyyy-MM-dd");
-
-    let status = "In Stock";
-    if (values.stock === 0) {
-        status = "Out of Stock";
-    } else if (values.stock > 0 && values.stock <= 10) {
-        status = "Low Stock";
-    }
     
     const newProductData = {
       name: values.name,
@@ -95,7 +86,6 @@ export function AddProductDialog({ onProductAdded }: AddProductDialogProps) {
       category: values.category,
       stock: values.stock,
       price: values.price,
-      status: status,
       expiry: expiryDate,
     };
     

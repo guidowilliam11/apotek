@@ -22,6 +22,7 @@ import {
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { AddProductDialog } from "./components/add-product-dialog";
+import { differenceInDays, parseISO } from 'date-fns';
 
 type InventoryItem = {
   id: string;
@@ -30,9 +31,10 @@ type InventoryItem = {
   category: string;
   stock: number;
   price: number;
-  status: string;
   expiry: string;
 };
+
+type InventoryStatus = "In Stock" | "Low Stock" | "Out of Stock" | "Expiring Soon";
 
 export default function InventoryPage() {
   const [inventoryData, setInventoryData] = useState<InventoryItem[]>([]);
@@ -51,12 +53,31 @@ export default function InventoryPage() {
     fetchInventory();
   }
 
-  const getBadgeVariant = (status: string) => {
+  const getStatus = (item: InventoryItem): InventoryStatus => {
+    const today = new Date();
+    const expiryDate = parseISO(item.expiry);
+    const daysUntilExpiry = differenceInDays(expiryDate, today);
+
+    if (item.stock === 0) {
+      return "Out of Stock";
+    }
+    if (daysUntilExpiry <= 90 && daysUntilExpiry >= 0) {
+      return "Expiring Soon";
+    }
+    if (item.stock <= 10) {
+      return "Low Stock";
+    }
+    return "In Stock";
+  };
+
+  const getBadgeVariant = (status: InventoryStatus) => {
     switch (status) {
       case "In Stock":
         return "default";
       case "Low Stock":
         return "destructive";
+      case "Out of Stock":
+          return "outline";
       case "Expiring Soon":
         return "secondary";
       default:
@@ -102,21 +123,24 @@ export default function InventoryPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredInventory.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell className="font-medium">{item.name}</TableCell>
-                  <TableCell>{item.sku}</TableCell>
-                  <TableCell>{item.category}</TableCell>
-                  <TableCell>{item.stock}</TableCell>
-                  <TableCell>Rp {item.price.toLocaleString("id-ID")}</TableCell>
-                  <TableCell>
-                    <Badge variant={getBadgeVariant(item.status)}>
-                      {item.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>{item.expiry}</TableCell>
-                </TableRow>
-              ))}
+              {filteredInventory.map((item) => {
+                const status = getStatus(item);
+                return (
+                  <TableRow key={item.id}>
+                    <TableCell className="font-medium">{item.name}</TableCell>
+                    <TableCell>{item.sku}</TableCell>
+                    <TableCell>{item.category}</TableCell>
+                    <TableCell>{item.stock}</TableCell>
+                    <TableCell>Rp {item.price.toLocaleString("id-ID")}</TableCell>
+                    <TableCell>
+                      <Badge variant={getBadgeVariant(status)}>
+                        {status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>{item.expiry}</TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </CardContent>

@@ -178,18 +178,18 @@ export const products = [
 ];
 
 export const inventoryData = [
-    { name: 'Paracetamol 500mg', sku: 'PC500', category: 'Pain Relief', stock: 8, price: 15000, status: 'Low Stock', expiry: '2025-12-31' },
-    { name: 'Amoxicillin 250mg', sku: 'AMX250', category: 'Antibiotics', stock: 35, price: 35000, status: 'Expiring Soon', expiry: '2024-08-30' },
-    { name: 'Vitamin C 1000mg', sku: 'VTC1000', category: 'Vitamins', stock: 12, price: 85000, status: 'Low Stock', expiry: '2026-01-15' },
-    { name: 'Cough Syrup', sku: 'CS100ML', category: 'Cold & Flu', stock: 50, price: 25000, status: 'In Stock', expiry: '2025-06-01' },
-    { name: 'Band-Aid Pack', sku: 'BAP20', category: 'First Aid', stock: 150, price: 12000, status: 'In Stock', expiry: '2027-01-01' },
-    { name: 'Ibuprofen 200mg', sku: 'IBU200', category: 'Pain Relief', stock: 80, price: 18000, status: 'In Stock', expiry: '2026-05-20' },
-    { name: 'Antacid Tablets', sku: 'ANTT30', category: 'Digestion', stock: 45, price: 22000, status: 'In Stock', expiry: '2025-11-10' },
-    { name: 'Sunscreen SPF 50', sku: 'SSPF50', category: 'Skincare', stock: 25, price: 120000, status: 'In Stock', expiry: '2025-07-22' },
-    { name: 'Multivitamin Kids', sku: 'MVK60', category: 'Vitamins', stock: 40, price: 65000, status: 'In Stock', expiry: '2026-03-12' },
-    { name: 'Cetirizine 10mg', sku: 'CTZ10', category: 'Antibiotics', stock: 60, price: 28000, status: 'In Stock', expiry: '2025-09-18' },
-    { name: 'Loratadine 10mg', sku: 'LOR10', category: 'Antibiotics', stock: 30, price: 32000, status: 'In Stock', expiry: '2026-08-25' },
-    { name: 'Betadine Solution', sku: 'BET30', category: 'First Aid', stock: 0, price: 19000, status: 'Out of Stock', expiry: '2025-10-20' },
+    { name: 'Paracetamol 500mg', sku: 'PC500', category: 'Pain Relief', stock: 8, price: 15000, expiry: '2025-12-31' },
+    { name: 'Amoxicillin 250mg', sku: 'AMX250', category: 'Antibiotics', stock: 35, price: 35000, expiry: '2024-08-30' },
+    { name: 'Vitamin C 1000mg', sku: 'VTC1000', category: 'Vitamins', stock: 12, price: 85000, expiry: '2026-01-15' },
+    { name: 'Cough Syrup', sku: 'CS100ML', category: 'Cold & Flu', stock: 50, price: 25000, expiry: '2025-06-01' },
+    { name: 'Band-Aid Pack', sku: 'BAP20', category: 'First Aid', stock: 150, price: 12000, expiry: '2027-01-01' },
+    { name: 'Ibuprofen 200mg', sku: 'IBU200', category: 'Pain Relief', stock: 80, price: 18000, expiry: '2026-05-20' },
+    { name: 'Antacid Tablets', sku: 'ANTT30', category: 'Digestion', stock: 45, price: 22000, expiry: '2025-11-10' },
+    { name: 'Sunscreen SPF 50', sku: 'SSPF50', category: 'Skincare', stock: 25, price: 120000, expiry: '2025-07-22' },
+    { name: 'Multivitamin Kids', sku: 'MVK60', category: 'Vitamins', stock: 40, price: 65000, expiry: '2026-03-12' },
+    { name: 'Cetirizine 10mg', sku: 'CTZ10', category: 'Antibiotics', stock: 60, price: 28000, expiry: '2025-09-18' },
+    { name: 'Loratadine 10mg', sku: 'LOR10', category: 'Antibiotics', stock: 30, price: 32000, expiry: '2026-08-25' },
+    { name: 'Betadine Solution', sku: 'BET30', category: 'First Aid', stock: 0, price: 19000, expiry: '2025-10-20' },
 ];
 
 export const receivablesData = [
