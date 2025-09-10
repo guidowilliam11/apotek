@@ -111,57 +111,34 @@ export async function getTransactions() {
 export async function processSale(saleData: { cart: any[], total: number, amountPaid: number, change: number, paymentMethod: PaymentMethod }) {
     try {
         await runTransaction(db, async (transaction) => {
-            const productRefs: { ref: DocumentData; newStock: number, sku: string | undefined }[] = [];
-            const inventoryRefs: { ref: DocumentData; newStock: number }[] = [];
-            
-            // 1. Prepare inventory lookups first, as they require an async query
-            const inventoryLookups = new Map<string, { newStock: number }>();
-            for (const item of saleData.cart) {
-                if (item.sku) {
-                    const productRef = doc(db, 'products', item.id);
-                    const productDoc = await transaction.get(productRef);
-                    if (productDoc.exists()) {
-                         const currentStock = productDoc.data().stock;
-                         const newStock = currentStock - item.quantity;
-                         inventoryLookups.set(item.sku, { newStock });
-                    }
-                }
-            }
-            
-            const inventoryQueryPromises = Array.from(inventoryLookups.keys()).map(sku => 
-                getDocs(query(collection(db, 'inventory'), where('sku', '==', sku)))
-            );
-            const inventorySnapshots = await Promise.all(inventoryQueryPromises);
+            const productReads: Promise<DocumentData>[] = [];
+            const productRefs: { ref: DocumentData; newStock: number, sku?: string }[] = [];
 
-            for (const inventorySnapshot of inventorySnapshots) {
-                 if (!inventorySnapshot.empty) {
-                    const inventoryDocRef = inventorySnapshot.docs[0].ref;
-                    const sku = inventorySnapshot.docs[0].data().sku;
-                    const { newStock } = inventoryLookups.get(sku)!;
-                    inventoryRefs.push({ ref: inventoryDocRef, newStock });
-                }
-            }
-
-
-            // 2. Read all product documents and prepare updates
+            // 1. Queue up all product reads
             for (const item of saleData.cart) {
                 const productRef = doc(db, 'products', item.id);
-                const productDoc = await transaction.get(productRef);
+                productReads.push(transaction.get(productRef));
+            }
+            
+            const productDocs = await Promise.all(productReads);
+
+            // 2. Process reads and prepare writes
+            for (let i = 0; i < productDocs.length; i++) {
+                const productDoc = productDocs[i];
+                const item = saleData.cart[i];
 
                 if (!productDoc.exists()) {
                     throw new Error(`Product with ID ${item.id} not found.`);
                 }
-
                 const productData = productDoc.data();
                 const newStock = productData.stock - item.quantity;
                 if (newStock < 0) {
                     throw new Error(`Not enough stock for ${productData.name}.`);
                 }
-
-                productRefs.push({ ref: productRef, newStock, sku: productData.sku });
+                productRefs.push({ ref: productDoc.ref, newStock, sku: productData.sku });
             }
 
-            // 3. Now perform all writes
+            // 3. Now that all reads are done, perform writes
             // Create a new transaction document
             const transactionRef = doc(collection(db, "transactions"));
             transaction.set(transactionRef, {
@@ -174,6 +151,34 @@ export async function processSale(saleData: { cart: any[], total: number, amount
                 transaction.update(ref, { stock: newStock });
             }
             
+            // Queue up inventory reads
+            const inventoryLookups = new Map<string, { newStock: number }>();
+            for (const { sku, newStock } of productRefs) {
+                if (sku) {
+                    inventoryLookups.set(sku, { newStock });
+                }
+            }
+
+            const inventoryQueryPromises = Array.from(inventoryLookups.keys()).map(sku => 
+                getDocs(query(collection(db, 'inventory'), where('sku', '==', sku)))
+            );
+            
+            // Note: getDocs is not a transaction operation, this happens outside the atomic transaction guarantees.
+            // For a fully atomic update, inventory lookup would need to be structured differently,
+            // possibly by using inventory document IDs directly if they were known.
+            // This implementation is a simplification for the prototype.
+            const inventorySnapshots = await Promise.all(inventoryQueryPromises);
+
+            const inventoryRefs: { ref: DocumentData; newStock: number }[] = [];
+            inventorySnapshots.forEach(inventorySnapshot => {
+                 if (!inventorySnapshot.empty) {
+                    const inventoryDoc = inventorySnapshot.docs[0];
+                    const sku = inventoryDoc.data().sku;
+                    const { newStock } = inventoryLookups.get(sku)!;
+                    inventoryRefs.push({ ref: inventoryDoc.ref, newStock });
+                }
+            });
+
             // Update all inventory stocks
             for (const { ref, newStock } of inventoryRefs) {
                  transaction.update(ref, { stock: newStock });
@@ -186,6 +191,7 @@ export async function processSale(saleData: { cart: any[], total: number, amount
         return { success: false, message: `Transaction failed: ${errorMessage}` };
     }
 }
+
 
 export async function seedDatabase() {
   try {
