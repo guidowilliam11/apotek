@@ -147,9 +147,9 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem, lastInputMeth
     }
     
     const keypadButtons = [
-        '1', '2', '3', 
-        '4', '5', '6', 
-        '7', '8', '9', 
+        '1', '2', '3',
+        '4', '5', '6',
+        '7', '8', '9',
         'C', '0', 'X'
     ];
 
@@ -174,18 +174,19 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem, lastInputMeth
                 disabled={!selectedItem}
                 placeholder={activeInput}
             />
-
-            {keypadButtons.map((btn) => (
-                <Button 
-                    key={btn} 
-                    variant="outline" 
-                    className="h-12 text-lg" 
-                    onClick={() => handleButtonClick(btn)} 
-                    disabled={!selectedItem}
-                >
-                    {btn === 'X' ? <X className="h-5 w-5" /> : btn}
-                </Button>
-            ))}
+            <div className="col-span-4 grid grid-cols-3 gap-2">
+                {keypadButtons.map((btn) => (
+                    <Button 
+                        key={btn} 
+                        variant="outline" 
+                        className="h-12 text-lg" 
+                        onClick={() => handleButtonClick(btn)} 
+                        disabled={!selectedItem}
+                    >
+                        {btn === 'X' ? <X className="h-5 w-5" /> : btn}
+                    </Button>
+                ))}
+            </div>
         </div>
     );
 }
