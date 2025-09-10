@@ -60,7 +60,7 @@ export function SidebarNav() {
           </Button>
           <span className="text-lg font-semibold group-data-[collapsible=icon]:hidden">Apotek Ku</span>
         </Link>
-         <SidebarTrigger className="group-data-[collapsible=icon]:hidden group-data-[collapsible=offcanvas]:hidden md:flex" />
+         <SidebarTrigger className="group-data-[collapsible=offcanvas]:hidden md:flex" />
       </SidebarHeader>
       <SidebarContent className="p-2">
         <SidebarMenu>
