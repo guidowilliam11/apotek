@@ -30,6 +30,7 @@ import {
   ChevronDown,
   LogOut,
   Settings,
+  History,
 } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { useState } from "react";
@@ -94,6 +95,18 @@ export function SidebarNav() {
               <Link href="/inventory">
                 <Package />
                 <span>Inventory</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={isActive("/transactions")}
+              tooltip="Transactions"
+            >
+              <Link href="/transactions">
+                <History />
+                <span>Transactions</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

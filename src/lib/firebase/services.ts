@@ -1,7 +1,7 @@
 
 'use server';
 import { db } from './client';
-import { collection, getDocs, writeBatch, doc, addDoc } from 'firebase/firestore';
+import { collection, getDocs, writeBatch, doc, addDoc, query, where, getDoc, runTransaction, DocumentData } from 'firebase/firestore';
 import { products, inventoryData, receivablesData, payablesData, taxKeluaranData, taxMasukanData, recentSales, criticalStock, chartData } from './seed-data';
 
 export async function getProducts() {
@@ -36,6 +36,7 @@ export async function addProduct(productData: Omit<any, 'id'>) {
         image: null, 
         hint: productData.category.toLowerCase(),
         stock: productData.stock,
+        sku: productData.sku,
     };
     await addDoc(productRef, productForPos);
     
@@ -46,7 +47,6 @@ export async function addProduct(productData: Omit<any, 'id'>) {
     return { success: false, message: `Error adding product: ${errorMessage}` };
   }
 }
-
 
 export async function getReceivables() {
     const receivablesCol = collection(db, 'receivables');
@@ -98,6 +98,63 @@ export async function getChartData() {
     return chartDataList.sort((a, b) => a.order - b.order);
 }
 
+export async function getTransactions() {
+    const transactionsCol = collection(db, 'transactions');
+    const transactionSnapshot = await getDocs(transactionsCol);
+    const transactionList = transactionSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data(), date: doc.data().date.toDate() }));
+    // Sort by date, newest first
+    return transactionList.sort((a, b) => b.date - a.date);
+}
+
+export async function processSale(saleData: { cart: any[], total: number, amountPaid: number, change: number }) {
+    try {
+        await runTransaction(db, async (transaction) => {
+            // 1. Create a new transaction document
+            const transactionRef = doc(collection(db, "transactions"));
+            transaction.set(transactionRef, {
+                ...saleData,
+                date: new Date(),
+            });
+
+            // 2. Update stock for each item in the cart
+            for (const item of saleData.cart) {
+                const productRef = doc(db, 'products', item.id);
+                const productDoc = await transaction.get(productRef);
+
+                if (!productDoc.exists()) {
+                    throw new Error(`Product with ID ${item.id} not found.`);
+                }
+
+                const productData = productDoc.data();
+                const newStock = productData.stock - item.quantity;
+                if (newStock < 0) {
+                    throw new Error(`Not enough stock for ${productData.name}.`);
+                }
+                
+                // Update products collection
+                transaction.update(productRef, { stock: newStock });
+                
+                // Find and update inventory collection using SKU
+                if (productData.sku) {
+                    const inventoryQuery = query(collection(db, 'inventory'), where('sku', '==', productData.sku));
+                    const inventorySnapshot = await getDocs(inventoryQuery);
+                    if (!inventorySnapshot.empty) {
+                        const inventoryDocRef = inventorySnapshot.docs[0].ref;
+                        transaction.update(inventoryDocRef, { stock: newStock });
+                    } else {
+                         // This case might happen if inventory and product data are out of sync
+                         console.warn(`SKU ${productData.sku} not found in inventory for product ${productData.name}`);
+                    }
+                }
+            }
+        });
+        return { success: true, message: "Sale processed successfully!" };
+    } catch (e) {
+        console.error("Transaction failed: ", e);
+        const errorMessage = e instanceof Error ? e.message : "An unknown error occurred.";
+        return { success: false, message: `Transaction failed: ${errorMessage}` };
+    }
+}
 
 export async function seedDatabase() {
   try {
@@ -106,7 +163,8 @@ export async function seedDatabase() {
     // Seed products
     products.forEach(product => {
       const docRef = doc(db, 'products', product.id);
-      batch.set(docRef, product);
+      const { id, ...productData } = product;
+      batch.set(docRef, productData);
     });
 
     // Seed inventory

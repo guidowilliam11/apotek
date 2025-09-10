@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getProducts } from "@/lib/firebase/services";
+import { getProducts, processSale } from "@/lib/firebase/services";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -24,6 +24,7 @@ import { ProductCard } from "./components/product-card";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Keypad } from "./components/keypad";
+import { useToast } from "@/hooks/use-toast";
 
 export type CartItem = {
   id: string;
@@ -32,6 +33,7 @@ export type CartItem = {
   quantity: number;
   stock: number;
   discount: number; // Discount is a percentage
+  sku?: string;
 };
 
 export type LastInputMethod = 'productClick' | 'numpad' | 'keyboard';
@@ -44,11 +46,13 @@ type Product = {
   image: string | null;
   hint: string;
   stock: number;
+  sku?: string;
 };
 
 export default function PosPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isProcessingSale, setIsProcessingSale] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -56,14 +60,16 @@ export default function PosPage() {
   const [lastInputMethod, setLastInputMethod] = useState<LastInputMethod>('productClick');
   const [isCheckoutMode, setCheckoutMode] = useState(false);
   const [amountPaid, setAmountPaid] = useState(0);
+  const { toast } = useToast();
 
-  useEffect(() => {
-    async function fetchProducts() {
+  const fetchProducts = async () => {
       setIsLoading(true);
       const fetchedProducts = await getProducts();
       setProducts(fetchedProducts as Product[]);
       setIsLoading(false);
     }
+
+  useEffect(() => {
     fetchProducts();
   }, []);
 
@@ -121,6 +127,7 @@ export default function PosPage() {
         quantity: 1,
         stock: product.stock,
         discount: 0,
+        sku: product.sku,
       };
       const newCart = [...cart, newItemData];
       setCart(newCart);
@@ -176,13 +183,34 @@ export default function PosPage() {
     }
   }
   
-  const handleCompleteSale = () => {
-     // Here you would typically handle the sale completion, 
-     // like saving to a database, printing a receipt, etc.
-     console.log("Sale Complete", { cart, total, amountPaid, change });
-     setCart([]);
-     setCheckoutMode(false);
-     setAmountPaid(0);
+  const handleCompleteSale = async () => {
+    setIsProcessingSale(true);
+    const saleData = {
+        cart,
+        total,
+        amountPaid,
+        change,
+    };
+
+    const result = await processSale(saleData);
+
+    if (result.success) {
+        toast({
+            title: "Success",
+            description: "Sale completed successfully.",
+        });
+        setCart([]);
+        setCheckoutMode(false);
+        setAmountPaid(0);
+        fetchProducts(); // Refetch products to get updated stock
+    } else {
+        toast({
+            title: "Error",
+            description: result.message,
+            variant: "destructive",
+        });
+    }
+    setIsProcessingSale(false);
   }
 
 
@@ -341,7 +369,8 @@ export default function PosPage() {
                 <Button variant="outline" className="w-1/4" onClick={handleCheckoutToggle}>
                     <ArrowLeft className="h-4 w-4 mr-2"/> Back
                 </Button>
-                <Button className="w-3/4" onClick={handleCompleteSale} disabled={amountPaid < total}>
+                <Button className="w-3/4" onClick={handleCompleteSale} disabled={amountPaid < total || isProcessingSale}>
+                    {isProcessingSale && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Validate Payment
                 </Button>
             </div>

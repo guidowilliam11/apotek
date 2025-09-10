@@ -42,25 +42,21 @@ export const recentSales = [
 export const criticalStock = [
   {
     name: "Paracetamol 500mg",
-    status: "Low Stock",
     stock: 8,
     expiryDate: "2025-12-31",
   },
   {
     name: "Amoxicillin 250mg",
-    status: "Expiring Soon",
     stock: 35,
     expiryDate: "2024-08-30",
   },
   {
     name: "Vitamin C 1000mg",
-    status: "Low Stock",
     stock: 12,
     expiryDate: "2026-01-15",
   },
    {
     name: "Betadine Solution",
-    status: "Out of Stock",
     stock: 0,
     expiryDate: "2025-10-20",
   },
@@ -75,6 +71,7 @@ export const products = [
     image: "https://picsum.photos/seed/med1/400/400",
     hint: "pills medicine",
     stock: 8,
+    sku: 'PC500',
   },
   {
     id: "prod-02",
@@ -84,6 +81,7 @@ export const products = [
     image: "https://picsum.photos/seed/med2/400/400",
     hint: "capsules medicine",
     stock: 35,
+    sku: 'AMX250',
   },
   {
     id: "prod-03",
@@ -93,6 +91,7 @@ export const products = [
     image: null,
     hint: "vitamins supplement",
     stock: 12,
+    sku: 'VTC1000',
   },
   {
     id: "prod-04",
@@ -102,6 +101,7 @@ export const products = [
     image: "https://picsum.photos/seed/med4/400/400",
     hint: "syrup medicine",
     stock: 50,
+    sku: 'CS100ML',
   },
   {
     id: "prod-05",
@@ -111,6 +111,7 @@ export const products = [
     image: "https://picsum.photos/seed/med5/400/400",
     hint: "first aid",
     stock: 150,
+    sku: 'BAP20',
   },
   {
     id: "prod-06",
@@ -120,6 +121,7 @@ export const products = [
     image: "https://picsum.photos/seed/med6/400/400",
     hint: "pills medicine",
     stock: 80,
+    sku: 'IBU200',
   },
   {
     id: "prod-07",
@@ -129,6 +131,7 @@ export const products = [
     image: null,
     hint: "tablets medicine",
     stock: 45,
+    sku: 'ANTT30',
   },
   {
     id: "prod-08",
@@ -138,6 +141,7 @@ export const products = [
     image: "https://picsum.photos/seed/med8/400/400",
     hint: "skincare product",
     stock: 25,
+    sku: 'SSPF50',
   },
   {
     id: "prod-09",
@@ -147,6 +151,7 @@ export const products = [
     image: "https://picsum.photos/seed/med9/400/400",
     hint: "kids vitamins",
     stock: 40,
+    sku: 'MVK60',
   },
   {
     id: "prod-10",
@@ -156,6 +161,7 @@ export const products = [
     image: null,
     hint: "allergy pills",
     stock: 60,
+    sku: 'CTZ10',
   },
   {
     id: "prod-11",
@@ -165,6 +171,7 @@ export const products = [
     image: "https://picsum.photos/seed/med11/400/400",
     hint: "allergy medicine",
     stock: 30,
+    sku: 'LOR10',
   },
   {
     id: "prod-12",
@@ -174,6 +181,7 @@ export const products = [
     image: null,
     hint: "antiseptic solution",
     stock: 0,
+    sku: 'BET30',
   },
 ];
 
