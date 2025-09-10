@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -34,7 +35,11 @@ const AccordionTrigger = React.forwardRef<
       {...props}
     >
       {children}
-      <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+      {/* 
+        We remove the default ChevronDown from here because we will place it manually
+        in our table-like layout in the transactions page.
+        <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" /> 
+      */}
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
 ))

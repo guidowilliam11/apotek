@@ -3,7 +3,6 @@
 
 import { useEffect, useState } from "react";
 import { getTransactions } from "@/lib/firebase/services";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -27,6 +26,7 @@ import {
 } from "@/components/ui/accordion";
 import { format } from 'date-fns';
 import { Badge } from "@/components/ui/badge";
+import { ChevronDown } from "lucide-react";
 
 type Transaction = {
   id: string;
@@ -63,57 +63,77 @@ export default function TransactionsPage() {
         <CardHeader>
           <CardTitle>Transaction History</CardTitle>
           <CardDescription>
-            A list of all completed sales transactions.
+            A list of all completed sales transactions. Click a row to view details.
           </CardDescription>
         </CardHeader>
         <CardContent>
-            <Accordion type="single" collapsible className="w-full">
-                {transactions.map(transaction => (
-                     <AccordionItem value={transaction.id} key={transaction.id}>
-                        <AccordionTrigger>
-                            <div className="flex justify-between w-full pr-4">
-                                <span>Transaction ID: ...{transaction.id.slice(-6)}</span>
-                                <span>{format(transaction.date, 'PPP p')}</span>
-                                <span className="font-bold">Rp {transaction.total.toLocaleString("id-ID")}</span>
-                            </div>
-                        </AccordionTrigger>
-                        <AccordionContent>
-                            <div className="p-4 bg-muted rounded-md">
-                               <div className="grid grid-cols-2 gap-2 text-sm mb-4">
-                                    <p><strong>Total:</strong> Rp {transaction.total.toLocaleString("id-ID")}</p>
-                                    <p><strong>Amount Paid:</strong> Rp {transaction.amountPaid.toLocaleString("id-ID")}</p>
-                                    <p><strong>Change:</strong> Rp {transaction.change.toLocaleString("id-ID")}</p>
-                                    <p><strong>Items:</strong> {transaction.cart.length}</p>
+            <div className="border rounded-md">
+                <div className="hidden md:grid grid-cols-4 items-center px-4 py-3 font-medium text-muted-foreground border-b">
+                    <div className="col-span-1">Transaction ID</div>
+                    <div className="col-span-1">Date</div>
+                    <div className="col-span-1 text-right">Total</div>
+                    <div className="col-span-1 text-right"></div>
+                </div>
+                 <Accordion type="single" collapsible className="w-full">
+                    {transactions.map(transaction => (
+                         <AccordionItem value={transaction.id} key={transaction.id} className="border-b last:border-b-0">
+                            <AccordionTrigger className="hover:no-underline hover:bg-muted/50 p-0">
+                               <div className="grid grid-cols-2 md:grid-cols-4 items-center w-full px-4 py-4 text-sm text-left">
+                                   <div className="font-medium md:col-span-1">
+                                        <span className="md:hidden font-semibold mr-2">ID:</span>
+                                        ...{transaction.id.slice(-6)}
+                                   </div>
+                                   <div className="text-right md:text-left md:col-span-1">
+                                        <span className="md:hidden font-semibold mr-2">Date:</span>
+                                        {format(transaction.date, 'PPP p')}
+                                   </div>
+                                   <div className="mt-2 md:mt-0 font-bold md:font-normal text-left md:text-right md:col-span-1">
+                                         <span className="md:hidden font-semibold mr-2">Total:</span>
+                                        Rp {transaction.total.toLocaleString("id-ID")}
+                                   </div>
+                                    <div className="hidden md:flex justify-end items-center col-span-1">
+                                        <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
+                                    </div>
                                </div>
+                            </AccordionTrigger>
+                            <AccordionContent>
+                                <div className="p-4 bg-muted/50 rounded-md m-4 mt-0 border">
+                                   <div className="grid grid-cols-2 gap-2 text-sm mb-4">
+                                        <p><strong>Total:</strong> Rp {transaction.total.toLocaleString("id-ID")}</p>
+                                        <p><strong>Amount Paid:</strong> Rp {transaction.amountPaid.toLocaleString("id-ID")}</p>
+                                        <p><strong>Change:</strong> Rp {transaction.change.toLocaleString("id-ID")}</p>
+                                        <p><strong>Items:</strong> {transaction.cart.length}</p>
+                                   </div>
 
-                                <Table>
-                                    <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Product</TableHead>
-                                        <TableHead className="text-center">Quantity</TableHead>
-                                        <TableHead className="text-right">Total Price</TableHead>
-                                    </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                    {transaction.cart.map(item => (
-                                        <TableRow key={item.id}>
-                                            <TableCell>
-                                                {item.name}
-                                                {item.discount > 0 && <Badge variant="secondary" className="ml-2">{item.discount}% off</Badge>}
-                                            </TableCell>
-                                            <TableCell className="text-center">{item.quantity}</TableCell>
-                                            <TableCell className="text-right">Rp {(item.price * item.quantity).toLocaleString("id-ID")}</TableCell>
+                                    <Table>
+                                        <TableHeader>
+                                        <TableRow>
+                                            <TableHead>Product</TableHead>
+                                            <TableHead className="text-center">Quantity</TableHead>
+                                            <TableHead className="text-right">Total Price</TableHead>
                                         </TableRow>
-                                    ))}
-                                    </TableBody>
-                                </Table>
-                            </div>
-                        </AccordionContent>
-                     </AccordionItem>
-                ))}
-            </Accordion>
-            {isLoading && <p>Loading transactions...</p>}
-            {!isLoading && transactions.length === 0 && <p>No transactions found.</p>}
+                                        </TableHeader>
+                                        <TableBody>
+                                        {transaction.cart.map(item => (
+                                            <TableRow key={item.id}>
+                                                <TableCell>
+                                                    {item.name}
+                                                    {item.discount > 0 && <Badge variant="secondary" className="ml-2">{item.discount}% off</Badge>}
+                                                </TableCell>
+                                                <TableCell className="text-center">{item.quantity}</TableCell>
+                                                <TableCell className="text-right">Rp {(item.price * item.quantity).toLocaleString("id-ID")}</TableCell>
+                                            </TableRow>
+                                        ))}
+                                        </TableBody>
+                                    </Table>
+                                </div>
+                            </AccordionContent>
+                         </AccordionItem>
+                    ))}
+                </Accordion>
+            </div>
+            {isLoading && <p className="text-center mt-4">Loading transactions...</p>}
+            {!isLoading && transactions.length === 0 && <p className="text-center mt-4">No transactions found.</p>}
         </CardContent>
       </Card>
     </div>
