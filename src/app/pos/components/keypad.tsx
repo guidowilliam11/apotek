@@ -18,7 +18,6 @@ type ActiveInput = 'qty' | 'discount' | 'price';
 export function Keypad({ selectedItem, onUpdateItem, onRemoveItem }: KeypadProps) {
     const [inputValue, setInputValue] = useState('');
     const [activeInput, setActiveInput] = useState<ActiveInput>('qty');
-    const lastInputTime = useRef<number>(0);
     const inputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
@@ -42,31 +41,30 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem }: KeypadProps
     }, [selectedItem, activeInput]);
     
     const handleInput = (value: string) => {
-        const currentTime = Date.now();
-        const isQuickSuccession = (currentTime - lastInputTime.current) < 1000; // 1 second threshold
-        lastInputTime.current = currentTime;
-
-        const newInputValue = isQuickSuccession && inputValue !== '0' ? inputValue + value : value;
-        
-        setInputValue(newInputValue);
-        applyChange(newInputValue);
+        setInputValue(prev => {
+            const newInputValue = prev === '0' ? value : prev + value;
+            applyChange(newInputValue);
+            return newInputValue;
+        });
     };
 
     const handleClear = () => {
-        setInputValue('');
-        applyChange('0');
-        lastInputTime.current = 0;
+        const newInputValue = '0';
+        setInputValue(newInputValue);
+        applyChange(newInputValue);
     };
     
     const handleBackspace = () => {
-        const newInputValue = inputValue.slice(0, -1);
-        setInputValue(newInputValue);
-        applyChange(newInputValue || '0');
-        lastInputTime.current = 0;
+        setInputValue(prev => {
+            const newInputValue = prev.length > 1 ? prev.slice(0, -1) : '0';
+            applyChange(newInputValue);
+            return newInputValue;
+        });
     };
     
     const applyChange = (value: string) => {
         if (!selectedItem) return;
+        
         const numericValue = parseInt(value, 10);
         if (isNaN(numericValue)) return;
 
@@ -123,13 +121,12 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem }: KeypadProps
         return () => {
             window.removeEventListener('keydown', handleKeyDown);
         };
-    }, [selectedItem, inputValue, activeInput, onUpdateItem, onRemoveItem]);
+    }, [selectedItem, activeInput, onUpdateItem, onRemoveItem]);
     
     const handleManualInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         setInputValue(value);
         applyChange(value);
-        lastInputTime.current = 0; // Reset timer on manual change
     }
 
     return (
@@ -150,7 +147,6 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem }: KeypadProps
                 className="col-span-1 text-right"
                 disabled={!selectedItem}
                 placeholder={activeInput}
-                onFocus={() => lastInputTime.current = 0}
             />
 
             {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0'].map((btn) => (
