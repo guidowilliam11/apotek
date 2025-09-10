@@ -20,7 +20,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Search, Plus, Minus, X } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Search, Plus, Minus, X, Tag, Pencil } from "lucide-react";
 import { ProductCard } from "./components/product-card";
 import { PaymentDialog } from "./components/payment-dialog";
 import { Separator } from "@/components/ui/separator";
@@ -32,13 +33,14 @@ type CartItem = {
   price: number;
   quantity: number;
   stock: number;
+  discount: number;
 };
 
 export default function PosPage() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
-  const [discount, setDiscount] = useState(0);
+  const [totalDiscount, setTotalDiscount] = useState(0);
 
   const categories = ["All", ...new Set(products.map((p) => p.category))];
 
@@ -70,6 +72,7 @@ export default function PosPage() {
             price: product.price,
             quantity: 1,
             stock: product.stock,
+            discount: 0,
           },
         ]);
       }
@@ -89,17 +92,26 @@ export default function PosPage() {
     }
   };
   
-  const handleDiscountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleItemDiscountChange = (id: string, discountValue: number) => {
+    const value = Math.max(0, discountValue);
+    setCart(
+      cart.map((item) =>
+        item.id === id ? { ...item, discount: value } : item
+      )
+    );
+  };
+  
+  const handleTotalDiscountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = Number(e.target.value.replace(/[^0-9]/g, ''));
-    setDiscount(value);
+    setTotalDiscount(value);
   }
 
   const subtotal = cart.reduce(
-    (acc, item) => acc + item.price * item.quantity,
+    (acc, item) => acc + (item.price * item.quantity - item.discount * item.quantity),
     0
   );
   const tax = subtotal * 0.11;
-  const total = subtotal + tax - discount;
+  const total = subtotal + tax - totalDiscount;
 
   return (
     <div className="grid flex-1 grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4 p-4 md:gap-8 md:p-8">
@@ -155,18 +167,24 @@ export default function PosPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Item</TableHead>
+                    <TableHead className="w-2/5">Item</TableHead>
                     <TableHead className="text-center">Qty</TableHead>
                     <TableHead className="text-right">Total</TableHead>
+                    <TableHead className="w-[20px] p-1"></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {cart.map((item) => (
                     <TableRow key={item.id}>
                       <TableCell className="font-medium text-xs pr-1">
-                        {item.name}
+                        <p>{item.name}</p>
+                         {item.discount > 0 && (
+                            <Badge variant="secondary" className="font-normal">
+                              -Rp {item.discount.toLocaleString('id-ID')}
+                            </Badge>
+                         )}
                       </TableCell>
-                      <TableCell className="flex items-center justify-center gap-1">
+                      <TableCell className="flex items-center justify-center gap-1 p-1">
                         <Button
                           variant="outline"
                           size="icon"
@@ -175,7 +193,7 @@ export default function PosPage() {
                         >
                           <Minus className="h-3 w-3" />
                         </Button>
-                        <span>{item.quantity}</span>
+                        <span className="w-4 text-center">{item.quantity}</span>
                         <Button
                           variant="outline"
                           size="icon"
@@ -187,7 +205,29 @@ export default function PosPage() {
                         </Button>
                       </TableCell>
                       <TableCell className="text-right">
-                        Rp {(item.price * item.quantity).toLocaleString("id-ID")}
+                        Rp {(item.price * item.quantity - item.discount * item.quantity).toLocaleString("id-ID")}
+                      </TableCell>
+                      <TableCell className="p-1">
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-7 w-7">
+                                    <Pencil className="h-3.5 w-3.5" />
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-48 p-2">
+                                <div className="grid gap-2">
+                                    <Label htmlFor={`discount-${item.id}`} className="text-sm">Discount (Rp)</Label>
+                                    <Input
+                                        id={`discount-${item.id}`}
+                                        type="number"
+                                        defaultValue={item.discount || ''}
+                                        onBlur={(e) => handleItemDiscountChange(item.id, Number(e.target.value))}
+                                        className="h-8"
+                                        placeholder="0"
+                                    />
+                                </div>
+                            </PopoverContent>
+                        </Popover>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -205,13 +245,13 @@ export default function PosPage() {
                 <span>Rp {subtotal.toLocaleString("id-ID")}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span>Discount</span>
+                <span className="flex items-center gap-1"><Tag className="h-3.5 w-3.5 text-muted-foreground" />Discount</span>
                 <div className="flex items-center gap-1 w-32">
                   <span className="text-xs">Rp</span>
                   <Input 
                     type="text" 
-                    value={discount.toLocaleString('id-ID')}
-                    onChange={handleDiscountChange}
+                    value={totalDiscount.toLocaleString('id-ID')}
+                    onChange={handleTotalDiscountChange}
                     className="h-8 text-right"
                     placeholder="0"
                   />
