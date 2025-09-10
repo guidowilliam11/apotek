@@ -19,9 +19,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Search } from "lucide-react";
+import { Search, ArrowLeft } from "lucide-react";
 import { ProductCard } from "./components/product-card";
-import { PaymentDialog } from "./components/payment-dialog";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Keypad } from "./components/keypad";
@@ -43,8 +42,8 @@ export default function PosPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedCartItem, setSelectedCartItem] = useState<CartItem | null>(null);
   const [lastInputMethod, setLastInputMethod] = useState<LastInputMethod>('productClick');
-  const [isPaymentDialogOpen, setPaymentDialogOpen] = useState(false);
-
+  const [isCheckoutMode, setCheckoutMode] = useState(false);
+  const [amountPaid, setAmountPaid] = useState(0);
 
   const categories = ["All", ...new Set(products.map((p) => p.category))];
 
@@ -59,6 +58,10 @@ export default function PosPage() {
       setSelectedCartItem(cart[cart.length - 1]);
     } else if (cart.length === 0) {
       setSelectedCartItem(null);
+      if(isCheckoutMode) {
+        setCheckoutMode(false);
+        setAmountPaid(0);
+      }
     } else if (selectedCartItem) {
       const updatedSelectedItem = cart.find(item => item.id === selectedCartItem.id);
       if (!updatedSelectedItem) {
@@ -68,11 +71,11 @@ export default function PosPage() {
          setSelectedCartItem(updatedSelectedItem);
       }
     }
-  }, [cart]);
+  }, [cart, isCheckoutMode]);
 
 
   const handleAddToCart = (product: typeof products[0]) => {
-    if (product.stock <= 0) return;
+    if (product.stock <= 0 || isCheckoutMode) return;
     const existingItem = cart.find((item) => item.id === product.id);
     let newItem: CartItem | undefined;
 
@@ -106,7 +109,6 @@ export default function PosPage() {
         if (selectedCartItem?.id !== newItem.id) {
             setLastInputMethod('productClick');
         } else {
-            // If the same item is clicked, it's an increment, so treat it as a productClick
              setLastInputMethod('productClick');
         }
         setSelectedCartItem(newItem);
@@ -123,6 +125,7 @@ export default function PosPage() {
   }
   
   const handleSelectItem = (item: CartItem) => {
+     if(isCheckoutMode) return;
     if (selectedCartItem?.id !== item.id) {
       setLastInputMethod('productClick');
     }
@@ -138,6 +141,28 @@ export default function PosPage() {
     0
   );
   const total = subtotal - totalDiscount;
+  const change = Math.max(0, amountPaid - total);
+
+  const handleCheckoutToggle = () => {
+    if (isCheckoutMode) {
+      setCheckoutMode(false);
+      setAmountPaid(0);
+    } else if (cart.length > 0) {
+      setCheckoutMode(true);
+      setAmountPaid(0);
+      setSelectedCartItem(null);
+    }
+  }
+  
+  const handleCompleteSale = () => {
+     // Here you would typically handle the sale completion, 
+     // like saving to a database, printing a receipt, etc.
+     console.log("Sale Complete", { cart, total, amountPaid, change });
+     setCart([]);
+     setCheckoutMode(false);
+     setAmountPaid(0);
+  }
+
 
   return (
     <div className="grid flex-1 grid-cols-12 gap-4 p-4 md:gap-8 md:p-8 h-screen overflow-hidden">
@@ -153,6 +178,7 @@ export default function PosPage() {
                   className="w-full pl-8"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
+                  disabled={isCheckoutMode}
                 />
               </div>
               <div className="flex items-center gap-2 overflow-x-auto pb-2">
@@ -164,6 +190,7 @@ export default function PosPage() {
                     }
                     onClick={() => setSelectedCategory(category)}
                     className="whitespace-nowrap"
+                    disabled={isCheckoutMode}
                   >
                     {category}
                   </Button>
@@ -183,7 +210,9 @@ export default function PosPage() {
       <div className="col-span-12 md:col-span-5 lg:col-span-4 flex flex-col gap-4 h-full">
         <Card className="flex flex-col flex-grow">
           <CardHeader>
-            <CardTitle>Register</CardTitle>
+            <CardTitle>
+                {isCheckoutMode ? "Payment" : "Register"}
+            </CardTitle>
           </CardHeader>
           <CardContent className="flex-grow overflow-y-auto">
             {cart.length > 0 ? (
@@ -203,7 +232,7 @@ export default function PosPage() {
                         <TableRow 
                           key={item.id} 
                           onClick={() => handleSelectItem(item)}
-                          className={`cursor-pointer ${selectedCartItem?.id === item.id ? 'bg-accent' : ''}`}
+                          className={`cursor-pointer ${!isCheckoutMode && selectedCartItem?.id === item.id ? 'bg-accent' : ''}`}
                         >
                           <TableCell className="font-medium text-xs pr-1">
                             <p>{item.name}</p>
@@ -248,6 +277,20 @@ export default function PosPage() {
                   <span>Total</span>
                   <span>Rp {total.toLocaleString("id-ID", {minimumFractionDigits: 0, maximumFractionDigits: 0})}</span>
                 </div>
+
+                {isCheckoutMode && (
+                    <>
+                        <Separator />
+                        <div className="flex justify-between text-primary">
+                            <span className="font-semibold">Amount Paid</span>
+                            <span>Rp {amountPaid.toLocaleString("id-ID")}</span>
+                        </div>
+                        <div className="flex justify-between font-bold text-lg">
+                            <span>Change</span>
+                            <span>Rp {change.toLocaleString("id-ID")}</span>
+                        </div>
+                    </>
+                )}
               </div>
             </div>
         </Card>
@@ -258,14 +301,27 @@ export default function PosPage() {
           onRemoveItem={handleRemoveFromCart}
           lastInputMethod={lastInputMethod}
           setLastInputMethod={setLastInputMethod}
-          isDialogOpen={isPaymentDialogOpen}
+          isDialogOpen={false}
+          isCheckoutMode={isCheckoutMode}
+          amountPaid={amountPaid}
+          setAmountPaid={setAmountPaid}
+          total={total}
         />
         
-        <PaymentDialog 
-            total={total}
-            open={isPaymentDialogOpen}
-            onOpenChange={setPaymentDialogOpen}
-        />
+        {isCheckoutMode ? (
+            <div className="flex gap-2">
+                <Button variant="outline" className="w-1/4" onClick={handleCheckoutToggle}>
+                    <ArrowLeft className="h-4 w-4 mr-2"/> Back
+                </Button>
+                <Button className="w-3/4" onClick={handleCompleteSale} disabled={amountPaid < total}>
+                    Validate Payment
+                </Button>
+            </div>
+        ): (
+             <Button onClick={handleCheckoutToggle} disabled={cart.length === 0}>
+                Checkout
+            </Button>
+        )}
       </div>
     </div>
   );
