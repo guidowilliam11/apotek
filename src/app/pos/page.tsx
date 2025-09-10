@@ -114,11 +114,11 @@ export default function PosPage() {
   return (
     <div className="grid flex-1 grid-cols-12 gap-4 p-4 md:gap-8 md:p-8 h-screen overflow-hidden">
       {/* Product Selection Area */}
-      <div className="col-span-12 md:col-span-7 lg:col-span-8 flex flex-col">
+      <div className="col-span-12 md:col-span-7 lg:col-span-8 flex flex-col h-full">
         <Card className="flex-grow flex flex-col">
           <CardHeader>
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="relative flex-1">
+            <div className="flex flex-col gap-4">
+              <div className="relative">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   type="search"
@@ -155,7 +155,7 @@ export default function PosPage() {
       </div>
 
       {/* Cart and Keypad Area */}
-      <div className="col-span-12 md:col-span-5 lg:col-span-4 flex flex-col gap-4">
+      <div className="col-span-12 md:col-span-5 lg:col-span-4 flex flex-col gap-4 h-full">
         <Card className="flex flex-col flex-grow">
           <CardHeader>
             <CardTitle>Register</CardTitle>
