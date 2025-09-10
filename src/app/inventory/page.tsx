@@ -1,0 +1,94 @@
+import { inventoryData } from "@/lib/data";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { PlusCircle, Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
+
+export default function InventoryPage() {
+  const getBadgeVariant = (status: string) => {
+    switch (status) {
+      case "In Stock":
+        return "default";
+      case "Low Stock":
+        return "destructive";
+      case "Expiring Soon":
+        return "secondary";
+      default:
+        return "outline";
+    }
+  };
+
+  return (
+    <div className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+      <Card>
+        <CardHeader className="flex flex-col md:flex-row items-start md:items-center gap-4">
+          <div className="grid gap-2">
+            <CardTitle>Inventory</CardTitle>
+            <CardDescription>
+              Manage your products, track stock, and view expiry dates.
+            </CardDescription>
+          </div>
+          <div className="flex w-full md:w-auto items-center gap-2 md:ml-auto">
+            <div className="relative w-full md:w-64">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input type="search" placeholder="Search products..." className="pl-8" />
+            </div>
+            <Button asChild size="sm" className="gap-1">
+              <a href="#">
+                <PlusCircle className="h-4 w-4" />
+                Add Product
+              </a>
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Product</TableHead>
+                <TableHead>SKU</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Stock</TableHead>
+                <TableHead>Price</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Expiry Date</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {inventoryData.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell className="font-medium">{item.name}</TableCell>
+                  <TableCell>{item.sku}</TableCell>
+                  <TableCell>{item.category}</TableCell>
+                  <TableCell>{item.stock}</TableCell>
+                  <TableCell>Rp {item.price.toLocaleString("id-ID")}</TableCell>
+                  <TableCell>
+                    <Badge variant={getBadgeVariant(item.status)}>
+                      {item.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>{item.expiry}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
