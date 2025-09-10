@@ -24,7 +24,7 @@ import { ProductCard } from "./components/product-card";
 import { PaymentDialog } from "./components/payment-dialog";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { Keypad, InputMode } from "./components/keypad";
+import { Keypad } from "./components/keypad";
 
 export type CartItem = {
   id: string;
@@ -43,6 +43,7 @@ export default function PosPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedCartItem, setSelectedCartItem] = useState<CartItem | null>(null);
   const [lastInputMethod, setLastInputMethod] = useState<LastInputMethod>('productClick');
+  const [isPaymentDialogOpen, setPaymentDialogOpen] = useState(false);
 
 
   const categories = ["All", ...new Set(products.map((p) => p.category))];
@@ -141,7 +142,7 @@ export default function PosPage() {
   return (
     <div className="grid flex-1 grid-cols-12 gap-4 p-4 md:gap-8 md:p-8 h-screen overflow-hidden">
       <div className="col-span-12 md:col-span-7 lg:col-span-8 flex flex-col h-full">
-        <Card className="flex-grow flex flex-col">
+        <Card className="flex flex-col">
           <CardHeader>
             <div className="flex flex-col gap-4">
               <div className="relative">
@@ -257,9 +258,14 @@ export default function PosPage() {
           onRemoveItem={handleRemoveFromCart}
           lastInputMethod={lastInputMethod}
           setLastInputMethod={setLastInputMethod}
+          isDialogOpen={isPaymentDialogOpen}
         />
         
-        <PaymentDialog total={total} />
+        <PaymentDialog 
+            total={total}
+            open={isPaymentDialogOpen}
+            onOpenChange={setPaymentDialogOpen}
+        />
       </div>
     </div>
   );

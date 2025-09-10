@@ -20,7 +20,13 @@ import { Separator } from "@/components/ui/separator";
 
 type PaymentMethod = "cash" | "qris" | "card" | "transfer" | "tempo";
 
-export function PaymentDialog({ total }: { total: number }) {
+interface PaymentDialogProps {
+  total: number;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function PaymentDialog({ total, open, onOpenChange }: PaymentDialogProps) {
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod | null>(
     null
   );
@@ -41,9 +47,16 @@ export function PaymentDialog({ total }: { total: number }) {
     setSelectedMethod(null);
     setAmountPaid(0);
   };
+  
+  const handleOpenChange = (isOpen: boolean) => {
+    if (!isOpen) {
+      handleReset();
+    }
+    onOpenChange(isOpen);
+  }
 
   return (
-    <Dialog onOpenChange={(open) => !open && handleReset()}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button className="w-full" disabled={total <= 0}>
           Checkout
@@ -201,4 +214,3 @@ export function PaymentDialog({ total }: { total: number }) {
     </Dialog>
   );
 }
-

@@ -15,10 +15,11 @@ interface KeypadProps {
     onRemoveItem: (id: string) => void;
     lastInputMethod: LastInputMethod;
     setLastInputMethod: (method: LastInputMethod) => void;
+    isDialogOpen: boolean;
 }
 
 
-export function Keypad({ selectedItem, onUpdateItem, onRemoveItem, lastInputMethod, setLastInputMethod }: KeypadProps) {
+export function Keypad({ selectedItem, onUpdateItem, onRemoveItem, lastInputMethod, setLastInputMethod, isDialogOpen }: KeypadProps) {
     const [inputValue, setInputValue] = useState('');
     const [activeInput, setActiveInput] = useState<InputMode>('qty');
     const inputRef = useRef<HTMLInputElement>(null);
@@ -116,7 +117,7 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem, lastInputMeth
     
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
-            if(!selectedItem || (event.target as HTMLElement).tagName === 'INPUT') return;
+            if(isDialogOpen || !selectedItem || (event.target as HTMLElement).tagName === 'INPUT') return;
             
             if (event.key >= '0' && event.key <= '9') {
                 handleInput(event.key, 'keyboard');
@@ -137,7 +138,7 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem, lastInputMeth
         return () => {
             window.removeEventListener('keydown', handleKeyDown);
         };
-    }, [selectedItem, activeInput, onUpdateItem, onRemoveItem, lastInputMethod]);
+    }, [selectedItem, activeInput, onUpdateItem, onRemoveItem, lastInputMethod, isDialogOpen]);
     
     const handleManualInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
