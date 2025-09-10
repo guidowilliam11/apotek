@@ -1,4 +1,8 @@
-import { inventoryData } from "@/lib/data";
+
+"use client";
+
+import { useEffect, useState } from "react";
+import { getInventory } from "@/lib/firebase/services";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,7 +23,28 @@ import {
 import { PlusCircle, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
+type InventoryItem = {
+  id: string;
+  name: string;
+  sku: string;
+  category: string;
+  stock: number;
+  price: number;
+  status: string;
+  expiry: string;
+};
+
 export default function InventoryPage() {
+  const [inventoryData, setInventoryData] = useState<InventoryItem[]>([]);
+
+  useEffect(() => {
+    async function fetchData() {
+      const data = await getInventory();
+      setInventoryData(data as InventoryItem[]);
+    }
+    fetchData();
+  }, []);
+
   const getBadgeVariant = (status: string) => {
     switch (status) {
       case "In Stock":

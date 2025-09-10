@@ -1,39 +1,43 @@
+
+// This file contains the initial data that will be seeded into the Firestore database.
+// It's a copy of the original `data.ts` file.
+
 export const chartData = [
-  { month: "Jan", sales: 186000 },
-  { month: "Feb", sales: 305000 },
-  { month: "Mar", sales: 237000 },
-  { month: "Apr", sales: 73000 },
-  { month: "May", sales: 209000 },
-  { month: "Jun", sales: 214000 },
+  { month: "Jan", sales: 186000, order: 1 },
+  { month: "Feb", sales: 305000, order: 2 },
+  { month: "Mar", sales: 237000, order: 3 },
+  { month: "Apr", sales: 73000, order: 4 },
+  { month: "May", sales: 209000, order: 5 },
+  { month: "Jun", sales: 214000, order: 6 },
 ];
 
 export const recentSales = [
   {
-    id: 1,
+    id: 'sale-1',
     name: "Olivia Martin",
     email: "olivia.martin@email.com",
     amount: 19990,
   },
   {
-    id: 2,
+    id: 'sale-2',
     name: "Jackson Lee",
     email: "jackson.lee@email.com",
     amount: 3900,
   },
   {
-    id: 3,
+    id: 'sale-3',
     name: "Isabella Nguyen",
     email: "isabella.nguyen@email.com",
     amount: 29900,
   },
   {
-    id: 4,
+    id: 'sale-4',
     name: "William Kim",
     email: "will@email.com",
     amount: 9900,
   },
   {
-    id: 5,
+    id: 'sale-5',
     name: "Sofia Davis",
     email: "sofia.davis@email.com",
     amount: 39000,
@@ -42,21 +46,21 @@ export const recentSales = [
 
 export const criticalStock = [
   {
-    id: 1,
+    id: 'stock-1',
     name: "Paracetamol 500mg",
     status: "Low Stock",
     stock: 8,
     expiryDate: "2025-12-31",
   },
   {
-    id: 2,
+    id: 'stock-2',
     name: "Amoxicillin 250mg",
     status: "Expiring Soon",
     stock: 35,
     expiryDate: "2024-08-30",
   },
   {
-    id: 3,
+    id: 'stock-3',
     name: "Vitamin C 1000mg",
     status: "Low Stock",
     stock: 12,
@@ -163,7 +167,6 @@ export const payablesData = [
     { id: 'AP-003', supplier: 'PT. Bio Sejahtera', issueDate: '2024-04-20', dueDate: '2024-05-20', amount: 25000000, status: 'Paid' },
     { id: 'AP-004', supplier: 'Distributor Bersama', issueDate: '2024-04-01', dueDate: '2024-05-01', amount: 5500000, status: 'Overdue' },
 ];
-
 
 export const taxKeluaranData = [
   { id: 'TK-001', date: '2024-05-01', transaction: 'INV/2024/05/001', customer: 'Budi Santoso', dpp: 1363636, ppn: 136364, total: 1500000 },

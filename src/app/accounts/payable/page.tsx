@@ -1,4 +1,8 @@
-import { payablesData } from "@/lib/data";
+
+"use client";
+
+import { useEffect, useState } from "react";
+import { getPayables } from "@/lib/firebase/services";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,7 +30,26 @@ import {
 } from "@/components/ui/table";
 import { MoreHorizontal, PlusCircle } from "lucide-react";
 
+type Payable = {
+  id: string;
+  supplier: string;
+  issueDate: string;
+  dueDate: string;
+  amount: number;
+  status: string;
+};
+
 export default function AccountsPayablePage() {
+  const [payablesData, setPayablesData] = useState<Payable[]>([]);
+
+  useEffect(() => {
+    async function fetchData() {
+      const data = await getPayables();
+      setPayablesData(data as Payable[]);
+    }
+    fetchData();
+  }, []);
+
   const getBadgeVariant = (status: string) => {
     switch (status) {
       case "Paid":

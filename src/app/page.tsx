@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -24,10 +25,41 @@ import {
   Package,
 } from "lucide-react";
 
-import { recentSales, criticalStock } from "@/lib/data";
+import { getRecentSales, getCriticalStock } from "@/lib/firebase/services";
 import { SalesChart } from "./components/sales-chart";
+import { useEffect, useState } from "react";
+
+// Define types for your data
+type Sale = {
+  id: string;
+  name: string;
+  email: string;
+  amount: number;
+};
+
+type StockItem = {
+  id: string;
+  name: string;
+  status: string;
+  stock: number;
+  expiryDate: string;
+};
+
 
 export default function Dashboard() {
+  const [recentSales, setRecentSales] = useState<Sale[]>([]);
+  const [criticalStock, setCriticalStock] = useState<StockItem[]>([]);
+
+  useEffect(() => {
+    async function fetchData() {
+      const salesData = await getRecentSales();
+      const stockData = await getCriticalStock();
+      setRecentSales(salesData as Sale[]);
+      setCriticalStock(stockData as StockItem[]);
+    }
+    fetchData();
+  }, []);
+
   return (
     <div className="flex min-h-screen w-full flex-col">
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">

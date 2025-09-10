@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { products } from "@/lib/data";
+import { getProducts } from "@/lib/firebase/services";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -19,7 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Search, ArrowLeft } from "lucide-react";
+import { Search, ArrowLeft, Loader2 } from "lucide-react";
 import { ProductCard } from "./components/product-card";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
@@ -36,7 +36,19 @@ export type CartItem = {
 
 export type LastInputMethod = 'productClick' | 'numpad' | 'keyboard';
 
+type Product = {
+  id: string;
+  name: string;
+  price: number;
+  category: string;
+  image: string | null;
+  hint: string;
+  stock: number;
+};
+
 export default function PosPage() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -44,6 +56,16 @@ export default function PosPage() {
   const [lastInputMethod, setLastInputMethod] = useState<LastInputMethod>('productClick');
   const [isCheckoutMode, setCheckoutMode] = useState(false);
   const [amountPaid, setAmountPaid] = useState(0);
+
+  useEffect(() => {
+    async function fetchProducts() {
+      setIsLoading(true);
+      const fetchedProducts = await getProducts();
+      setProducts(fetchedProducts as Product[]);
+      setIsLoading(false);
+    }
+    fetchProducts();
+  }, []);
 
   const categories = ["All", ...new Set(products.map((p) => p.category))];
 
@@ -74,7 +96,7 @@ export default function PosPage() {
   }, [cart, isCheckoutMode]);
 
 
-  const handleAddToCart = (product: typeof products[0]) => {
+  const handleAddToCart = (product: Product) => {
     if (product.stock <= 0 || isCheckoutMode) return;
     const existingItem = cart.find((item) => item.id === product.id);
     let newItem: CartItem | undefined;
@@ -167,7 +189,7 @@ export default function PosPage() {
   return (
     <div className="grid flex-1 grid-cols-12 gap-4 p-4 md:gap-8 md:p-8 h-screen overflow-hidden">
       <div className="col-span-12 md:col-span-7 lg:col-span-8 flex flex-col h-full">
-        <Card className="flex flex-col">
+        <Card className="flex flex-col flex-grow">
           <CardHeader>
             <div className="flex flex-col gap-4">
               <div className="relative">
@@ -199,11 +221,17 @@ export default function PosPage() {
             </div>
           </CardHeader>
           <CardContent className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 overflow-y-auto p-6 pt-0">
-            {filteredProducts.map((product) => (
-              <div key={product.id} onClick={() => handleAddToCart(product)}>
-                <ProductCard product={product} />
+             {isLoading ? (
+              <div className="col-span-full flex justify-center items-center h-full">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
               </div>
-            ))}
+            ) : (
+              filteredProducts.map((product) => (
+                <div key={product.id} onClick={() => handleAddToCart(product)}>
+                  <ProductCard product={product} />
+                </div>
+              ))
+            )}
           </CardContent>
         </Card>
       </div>

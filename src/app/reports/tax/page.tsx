@@ -1,4 +1,8 @@
-import { taxKeluaranData, taxMasukanData } from "@/lib/data";
+
+"use client";
+
+import { useEffect, useState } from "react";
+import { getTaxKeluaran, getTaxMasukan } from "@/lib/firebase/services";
 import {
   Card,
   CardContent,
@@ -18,7 +22,31 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { File } from "lucide-react";
 
+type TaxData = {
+  id: string;
+  date: string;
+  transaction: string;
+  customer?: string;
+  supplier?: string;
+  dpp: number;
+  ppn: number;
+  total: number;
+};
+
 export default function TaxReportsPage() {
+  const [taxKeluaranData, setTaxKeluaranData] = useState<TaxData[]>([]);
+  const [taxMasukanData, setTaxMasukanData] = useState<TaxData[]>([]);
+
+  useEffect(() => {
+    async function fetchData() {
+      const keluaranData = await getTaxKeluaran();
+      const masukanData = await getTaxMasukan();
+      setTaxKeluaranData(keluaranData as TaxData[]);
+      setTaxMasukanData(masukanData as TaxData[]);
+    }
+    fetchData();
+  }, []);
+
   return (
     <div className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
       <Card>

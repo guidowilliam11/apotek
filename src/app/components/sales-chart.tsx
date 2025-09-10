@@ -15,7 +15,13 @@ import {
   ChartConfig,
 } from "@/components/ui/chart";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { chartData } from "@/lib/data";
+import { getChartData } from "@/lib/firebase/services";
+import { useEffect, useState } from "react";
+
+type ChartDataItem = {
+  month: string;
+  sales: number;
+};
 
 const chartConfig = {
   sales: {
@@ -25,6 +31,16 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export function SalesChart() {
+  const [chartData, setChartData] = useState<ChartDataItem[]>([]);
+
+  useEffect(() => {
+    async function fetchData() {
+      const data = await getChartData();
+      setChartData(data as ChartDataItem[]);
+    }
+    fetchData();
+  }, []);
+
   return (
     <Card className="xl:col-span-2">
       <CardHeader>

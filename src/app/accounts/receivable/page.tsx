@@ -1,4 +1,8 @@
-import { receivablesData } from "@/lib/data";
+
+"use client";
+
+import { useEffect, useState } from "react";
+import { getReceivables } from "@/lib/firebase/services";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,7 +30,26 @@ import {
 } from "@/components/ui/table";
 import { MoreHorizontal, PlusCircle } from "lucide-react";
 
+type Receivable = {
+  id: string;
+  customer: string;
+  issueDate: string;
+  dueDate: string;
+  amount: number;
+  status: string;
+};
+
 export default function AccountsReceivablePage() {
+  const [receivablesData, setReceivablesData] = useState<Receivable[]>([]);
+
+  useEffect(() => {
+    async function fetchData() {
+      const data = await getReceivables();
+      setReceivablesData(data as Receivable[]);
+    }
+    fetchData();
+  }, []);
+
   const getBadgeVariant = (status: string) => {
     switch (status) {
       case "Paid":
