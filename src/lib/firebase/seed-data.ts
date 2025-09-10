@@ -13,31 +13,26 @@ export const chartData = [
 
 export const recentSales = [
   {
-    id: 'sale-1',
     name: "Olivia Martin",
     email: "olivia.martin@email.com",
     amount: 19990,
   },
   {
-    id: 'sale-2',
     name: "Jackson Lee",
     email: "jackson.lee@email.com",
     amount: 3900,
   },
   {
-    id: 'sale-3',
     name: "Isabella Nguyen",
     email: "isabella.nguyen@email.com",
     amount: 29900,
   },
   {
-    id: 'sale-4',
     name: "William Kim",
     email: "will@email.com",
     amount: 9900,
   },
   {
-    id: 'sale-5',
     name: "Sofia Davis",
     email: "sofia.davis@email.com",
     amount: 39000,
@@ -46,28 +41,24 @@ export const recentSales = [
 
 export const criticalStock = [
   {
-    id: 'stock-1',
     name: "Paracetamol 500mg",
     status: "Low Stock",
     stock: 8,
     expiryDate: "2025-12-31",
   },
   {
-    id: 'stock-2',
     name: "Amoxicillin 250mg",
     status: "Expiring Soon",
     stock: 35,
     expiryDate: "2024-08-30",
   },
   {
-    id: 'stock-3',
     name: "Vitamin C 1000mg",
     status: "Low Stock",
     stock: 12,
     expiryDate: "2026-01-15",
   },
    {
-    id: 'stock-4',
     name: "Betadine Solution",
     status: "Out of Stock",
     stock: 0,
@@ -187,41 +178,41 @@ export const products = [
 ];
 
 export const inventoryData = [
-    { id: 'INV-001', name: 'Paracetamol 500mg', sku: 'PC500', category: 'Pain Relief', stock: 8, price: 15000, status: 'Low Stock', expiry: '2025-12-31' },
-    { id: 'INV-002', name: 'Amoxicillin 250mg', sku: 'AMX250', category: 'Antibiotics', stock: 35, price: 35000, status: 'Expiring Soon', expiry: '2024-08-30' },
-    { id: 'INV-003', name: 'Vitamin C 1000mg', sku: 'VTC1000', category: 'Vitamins', stock: 12, price: 85000, status: 'Low Stock', expiry: '2026-01-15' },
-    { id: 'INV-004', name: 'Cough Syrup', sku: 'CS100ML', category: 'Cold & Flu', stock: 50, price: 25000, status: 'In Stock', expiry: '2025-06-01' },
-    { id: 'INV-005', name: 'Band-Aid Pack', sku: 'BAP20', category: 'First Aid', stock: 150, price: 12000, status: 'In Stock', expiry: '2027-01-01' },
-    { id: 'INV-006', name: 'Ibuprofen 200mg', sku: 'IBU200', category: 'Pain Relief', stock: 80, price: 18000, status: 'In Stock', expiry: '2026-05-20' },
-    { id: 'INV-007', name: 'Antacid Tablets', sku: 'ANTT30', category: 'Digestion', stock: 45, price: 22000, status: 'In Stock', expiry: '2025-11-10' },
-    { id: 'INV-008', name: 'Sunscreen SPF 50', sku: 'SSPF50', category: 'Skincare', stock: 25, price: 120000, status: 'In Stock', expiry: '2025-07-22' },
-    { id: 'INV-009', name: 'Multivitamin Kids', sku: 'MVK60', category: 'Vitamins', stock: 40, price: 65000, status: 'In Stock', expiry: '2026-03-12' },
-    { id: 'INV-010', name: 'Cetirizine 10mg', sku: 'CTZ10', category: 'Antibiotics', stock: 60, price: 28000, status: 'In Stock', expiry: '2025-09-18' },
-    { id: 'INV-011', name: 'Loratadine 10mg', sku: 'LOR10', category: 'Antibiotics', stock: 30, price: 32000, status: 'In Stock', expiry: '2026-08-25' },
-    { id: 'INV-012', name: 'Betadine Solution', sku: 'BET30', category: 'First Aid', stock: 0, price: 19000, status: 'Out of Stock', expiry: '2025-10-20' },
+    { name: 'Paracetamol 500mg', sku: 'PC500', category: 'Pain Relief', stock: 8, price: 15000, status: 'Low Stock', expiry: '2025-12-31' },
+    { name: 'Amoxicillin 250mg', sku: 'AMX250', category: 'Antibiotics', stock: 35, price: 35000, status: 'Expiring Soon', expiry: '2024-08-30' },
+    { name: 'Vitamin C 1000mg', sku: 'VTC1000', category: 'Vitamins', stock: 12, price: 85000, status: 'Low Stock', expiry: '2026-01-15' },
+    { name: 'Cough Syrup', sku: 'CS100ML', category: 'Cold & Flu', stock: 50, price: 25000, status: 'In Stock', expiry: '2025-06-01' },
+    { name: 'Band-Aid Pack', sku: 'BAP20', category: 'First Aid', stock: 150, price: 12000, status: 'In Stock', expiry: '2027-01-01' },
+    { name: 'Ibuprofen 200mg', sku: 'IBU200', category: 'Pain Relief', stock: 80, price: 18000, status: 'In Stock', expiry: '2026-05-20' },
+    { name: 'Antacid Tablets', sku: 'ANTT30', category: 'Digestion', stock: 45, price: 22000, status: 'In Stock', expiry: '2025-11-10' },
+    { name: 'Sunscreen SPF 50', sku: 'SSPF50', category: 'Skincare', stock: 25, price: 120000, status: 'In Stock', expiry: '2025-07-22' },
+    { name: 'Multivitamin Kids', sku: 'MVK60', category: 'Vitamins', stock: 40, price: 65000, status: 'In Stock', expiry: '2026-03-12' },
+    { name: 'Cetirizine 10mg', sku: 'CTZ10', category: 'Antibiotics', stock: 60, price: 28000, status: 'In Stock', expiry: '2025-09-18' },
+    { name: 'Loratadine 10mg', sku: 'LOR10', category: 'Antibiotics', stock: 30, price: 32000, status: 'In Stock', expiry: '2026-08-25' },
+    { name: 'Betadine Solution', sku: 'BET30', category: 'First Aid', stock: 0, price: 19000, status: 'Out of Stock', expiry: '2025-10-20' },
 ];
 
 export const receivablesData = [
-    { id: 'AR-001', customer: 'Budi Santoso', issueDate: '2024-05-01', dueDate: '2024-05-31', amount: 1500000, status: 'Pending' },
-    { id: 'AR-002', customer: 'Citra Lestari', issueDate: '2024-05-10', dueDate: '2024-06-10', amount: 750000, status: 'Pending' },
-    { id: 'AR-003', customer: 'Andi Wijaya', issueDate: '2024-04-15', dueDate: '2024-05-15', amount: 2200000, status: 'Paid' },
-    { id: 'AR-004', customer: 'Dewi Anggraini', issueDate: '2024-03-20', dueDate: '2024-04-20', amount: 500000, status: 'Overdue' },
+    { customer: 'Budi Santoso', issueDate: '2024-05-01', dueDate: '2024-05-31', amount: 1500000, status: 'Pending' },
+    { customer: 'Citra Lestari', issueDate: '2024-05-10', dueDate: '2024-06-10', amount: 750000, status: 'Pending' },
+    { customer: 'Andi Wijaya', issueDate: '2024-04-15', dueDate: '2024-05-15', amount: 2200000, status: 'Paid' },
+    { customer: 'Dewi Anggraini', issueDate: '2024-03-20', dueDate: '2024-04-20', amount: 500000, status: 'Overdue' },
 ];
 
 export const payablesData = [
-    { id: 'AP-001', supplier: 'PT. Sehat Farma', issueDate: '2024-05-05', dueDate: '2024-06-05', amount: 12500000, status: 'Pending' },
-    { id: 'AP-002', supplier: 'CV. Medika Jaya', issueDate: '2024-05-12', dueDate: '2024-06-12', amount: 8200000, status: 'Pending' },
-    { id: 'AP-003', supplier: 'PT. Bio Sejahtera', issueDate: '2024-04-20', dueDate: '2024-05-20', amount: 25000000, status: 'Paid' },
-    { id: 'AP-004', supplier: 'Distributor Bersama', issueDate: '2024-04-01', dueDate: '2024-05-01', amount: 5500000, status: 'Overdue' },
+    { supplier: 'PT. Sehat Farma', issueDate: '2024-05-05', dueDate: '2024-06-05', amount: 12500000, status: 'Pending' },
+    { supplier: 'CV. Medika Jaya', issueDate: '2024-05-12', dueDate: '2024-06-12', amount: 8200000, status: 'Pending' },
+    { supplier: 'PT. Bio Sejahtera', issueDate: '2024-04-20', dueDate: '2024-05-20', amount: 25000000, status: 'Paid' },
+    { supplier: 'Distributor Bersama', issueDate: '2024-04-01', dueDate: '2024-05-01', amount: 5500000, status: 'Overdue' },
 ];
 
 export const taxKeluaranData = [
-  { id: 'TK-001', date: '2024-05-01', transaction: 'INV/2024/05/001', customer: 'Budi Santoso', dpp: 1363636, ppn: 136364, total: 1500000 },
-  { id: 'TK-002', date: '2024-05-02', transaction: 'POS/2024/05/001', customer: 'Retail', dpp: 454545, ppn: 45455, total: 500000 },
-  { id: 'TK-003', date: '2024-05-03', transaction: 'POS/2024/05/002', customer: 'Retail', dpp: 909091, ppn: 90909, total: 1000000 },
+  { date: '2024-05-01', transaction: 'INV/2024/05/001', customer: 'Budi Santoso', dpp: 1363636, ppn: 136364, total: 1500000 },
+  { date: '2024-05-02', transaction: 'POS/2024/05/001', customer: 'Retail', dpp: 454545, ppn: 45455, total: 500000 },
+  { date: '2024-05-03', transaction: 'POS/2024/05/002', customer: 'Retail', dpp: 909091, ppn: 90909, total: 1000000 },
 ];
 
 export const taxMasukanData = [
-  { id: 'TM-001', date: '2024-05-05', transaction: 'PO/2024/05/001', supplier: 'PT. Sehat Farma', dpp: 11363636, ppn: 1136364, total: 12500000 },
-  { id: 'TM-002', date: '2024-05-12', transaction: 'PO/2024/05/002', supplier: 'CV. Medika Jaya', dpp: 7454545, ppn: 745455, total: 8200000 },
+  { date: '2024-05-05', transaction: 'PO/2024/05/001', supplier: 'PT. Sehat Farma', dpp: 11363636, ppn: 1136364, total: 12500000 },
+  { date: '2024-05-12', transaction: 'PO/2024/05/002', supplier: 'CV. Medika Jaya', dpp: 7454545, ppn: 745455, total: 8200000 },
 ];

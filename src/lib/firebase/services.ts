@@ -26,10 +26,8 @@ export async function addProduct(productData: Omit<any, 'id'>) {
     // Add to inventory collection
     const inventoryDocRef = await addDoc(inventoryRef, {
         ...productData,
-        id: '', // Will be replaced by doc id, but need a placeholder
     });
-    const inventoryId = inventoryDocRef.id;
-
+    
     // Add to products collection for POS
     const productForPos = {
         name: productData.name,
@@ -39,9 +37,8 @@ export async function addProduct(productData: Omit<any, 'id'>) {
         hint: productData.category.toLowerCase(),
         stock: productData.stock,
     };
-    const productDocRef = await addDoc(productRef, productForPos);
+    await addDoc(productRef, productForPos);
     
-    // We can use the same ID for both for consistency if needed, but separate is fine
     return { success: true, message: 'Product added successfully' };
   } catch (error) {
     console.error("Error adding product: ", error);
@@ -114,7 +111,7 @@ export async function seedDatabase() {
 
     // Seed inventory
     inventoryData.forEach(item => {
-      const docRef = doc(db, 'inventory', item.id);
+      const docRef = doc(collection(db, 'inventory'));
       batch.set(docRef, item);
     });
 
@@ -165,6 +162,7 @@ export async function seedDatabase() {
     return { success: true, message: 'Database seeded successfully!' };
   } catch (error) {
     console.error("Error seeding database: ", error);
-    return { success: false, message: `Error seeding database: ${error}` };
+    const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
+    return { success: false, message: `Error seeding database: ${errorMessage}` };
   }
 }
