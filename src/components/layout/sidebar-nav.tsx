@@ -103,7 +103,6 @@ export function SidebarNav() {
               <CollapsibleTrigger asChild>
                 <SidebarMenuButton
                   className="w-full justify-between"
-                  isSubmenu
                   isActive={isSubActive("/accounts")}
                   tooltip="Accounts"
                 >
