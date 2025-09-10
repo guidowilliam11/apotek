@@ -66,6 +66,13 @@ export const criticalStock = [
     stock: 12,
     expiryDate: "2026-01-15",
   },
+   {
+    id: 'stock-4',
+    name: "Betadine Solution",
+    status: "Out of Stock",
+    stock: 0,
+    expiryDate: "2025-10-20",
+  },
 ];
 
 export const products = [
@@ -130,7 +137,7 @@ export const products = [
     category: "Digestion",
     image: null,
     hint: "tablets medicine",
-    stock: 0,
+    stock: 45,
   },
   {
     id: "prod-08",
@@ -140,6 +147,42 @@ export const products = [
     image: "https://picsum.photos/seed/med8/400/400",
     hint: "skincare product",
     stock: 25,
+  },
+  {
+    id: "prod-09",
+    name: "Multivitamin Kids",
+    price: 65000,
+    category: "Vitamins",
+    image: "https://picsum.photos/seed/med9/400/400",
+    hint: "kids vitamins",
+    stock: 40,
+  },
+  {
+    id: "prod-10",
+    name: "Cetirizine 10mg",
+    price: 28000,
+    category: "Antibiotics",
+    image: null,
+    hint: "allergy pills",
+    stock: 60,
+  },
+  {
+    id: "prod-11",
+    name: "Loratadine 10mg",
+    price: 32000,
+    category: "Antibiotics",
+    image: "https://picsum.photos/seed/med11/400/400",
+    hint: "allergy medicine",
+    stock: 30,
+  },
+  {
+    id: "prod-12",
+    name: "Betadine Solution",
+    price: 19000,
+    category: "First Aid",
+    image: null,
+    hint: "antiseptic solution",
+    stock: 0,
   },
 ];
 
@@ -152,6 +195,10 @@ export const inventoryData = [
     { id: 'INV-006', name: 'Ibuprofen 200mg', sku: 'IBU200', category: 'Pain Relief', stock: 80, price: 18000, status: 'In Stock', expiry: '2026-05-20' },
     { id: 'INV-007', name: 'Antacid Tablets', sku: 'ANTT30', category: 'Digestion', stock: 45, price: 22000, status: 'In Stock', expiry: '2025-11-10' },
     { id: 'INV-008', name: 'Sunscreen SPF 50', sku: 'SSPF50', category: 'Skincare', stock: 25, price: 120000, status: 'In Stock', expiry: '2025-07-22' },
+    { id: 'INV-009', name: 'Multivitamin Kids', sku: 'MVK60', category: 'Vitamins', stock: 40, price: 65000, status: 'In Stock', expiry: '2026-03-12' },
+    { id: 'INV-010', name: 'Cetirizine 10mg', sku: 'CTZ10', category: 'Antibiotics', stock: 60, price: 28000, status: 'In Stock', expiry: '2025-09-18' },
+    { id: 'INV-011', name: 'Loratadine 10mg', sku: 'LOR10', category: 'Antibiotics', stock: 30, price: 32000, status: 'In Stock', expiry: '2026-08-25' },
+    { id: 'INV-012', name: 'Betadine Solution', sku: 'BET30', category: 'First Aid', stock: 0, price: 19000, status: 'Out of Stock', expiry: '2025-10-20' },
 ];
 
 export const receivablesData = [
