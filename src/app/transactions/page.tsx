@@ -28,6 +28,14 @@ import {
 import { format } from 'date-fns';
 import { Badge } from "@/components/ui/badge";
 import { ChevronDown, Search } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import type { PaymentMethod } from "../pos/page";
 
 type Transaction = {
   id: string;
@@ -35,6 +43,7 @@ type Transaction = {
   total: number;
   amountPaid: number;
   change: number;
+  paymentMethod: PaymentMethod;
   cart: {
     id: string;
     name: string;
@@ -44,10 +53,13 @@ type Transaction = {
   }[];
 };
 
+type PaymentFilter = PaymentMethod | "All";
+
 export default function TransactionsPage() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [paymentFilter, setPaymentFilter] = useState<PaymentFilter>("All");
 
   useEffect(() => {
     async function fetchData() {
@@ -60,11 +72,20 @@ export default function TransactionsPage() {
   }, []);
 
   const filteredTransactions = transactions.filter(transaction => {
+    // Payment Method Filter
+    if (paymentFilter !== 'All' && transaction.paymentMethod !== paymentFilter) {
+        return false;
+    }
+    
+    // Search Term Filter
+    if (searchTerm === "") return true;
+
     const lowercasedTerm = searchTerm.toLowerCase();
     return (
       transaction.id.toLowerCase().includes(lowercasedTerm) ||
       format(transaction.date, 'PPP p').toLowerCase().includes(lowercasedTerm) ||
       transaction.total.toString().includes(lowercasedTerm) ||
+      transaction.paymentMethod.toLowerCase().includes(lowercasedTerm) ||
       transaction.cart.some(item => item.name.toLowerCase().includes(lowercasedTerm))
     )
   });
@@ -77,31 +98,44 @@ export default function TransactionsPage() {
           <CardDescription>
             A list of all completed sales transactions. Click a row to view details.
           </CardDescription>
-          <div className="relative mt-4">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder="Search by ID, date, amount, or item name..."
-              className="w-full pl-8"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
+          <div className="flex flex-col md:flex-row gap-2 mt-4">
+            <div className="relative flex-1">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                type="search"
+                placeholder="Search by ID, date, amount, or item name..."
+                className="w-full pl-8"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                />
+            </div>
+            <Select value={paymentFilter} onValueChange={(value) => setPaymentFilter(value as PaymentFilter)}>
+                <SelectTrigger className="w-full md:w-[180px]">
+                    <SelectValue placeholder="Filter by payment..." />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="All">All Payments</SelectItem>
+                    <SelectItem value="Cash">Cash</SelectItem>
+                    <SelectItem value="Card">Card</SelectItem>
+                    <SelectItem value="QRIS">QRIS</SelectItem>
+                </SelectContent>
+            </Select>
           </div>
         </CardHeader>
         <CardContent>
             <div className="border rounded-md">
-                <div className="hidden md:grid grid-cols-4 items-center px-4 py-3 font-medium text-muted-foreground border-b">
-                    <div className="col-span-1">Transaction ID</div>
+                <div className="hidden md:grid grid-cols-5 items-center px-4 py-3 font-medium text-muted-foreground border-b">
+                    <div className="col-span-2">Transaction ID</div>
                     <div className="col-span-1">Date</div>
+                    <div className="col-span-1">Payment</div>
                     <div className="col-span-1 text-right">Total</div>
-                    <div className="col-span-1 text-right"></div>
                 </div>
                  <Accordion type="single" collapsible className="w-full">
                     {filteredTransactions.map(transaction => (
                          <AccordionItem value={transaction.id} key={transaction.id} className="border-b last:border-b-0">
                             <AccordionTrigger className="hover:no-underline hover:bg-muted/50 p-0">
-                               <div className="grid grid-cols-2 md:grid-cols-4 items-center w-full px-4 py-4 text-sm text-left">
-                                   <div className="font-medium md:col-span-1 truncate" title={transaction.id}>
+                               <div className="grid grid-cols-2 md:grid-cols-5 items-center w-full px-4 py-4 text-sm text-left">
+                                   <div className="font-medium md:col-span-2 truncate" title={transaction.id}>
                                         <span className="md:hidden font-semibold mr-2">ID:</span>
                                         {transaction.id}
                                    </div>
@@ -109,13 +143,13 @@ export default function TransactionsPage() {
                                         <span className="md:hidden font-semibold mr-2">Date:</span>
                                         {format(transaction.date, 'PPP p')}
                                    </div>
+                                   <div className="mt-2 md:mt-0 md:col-span-1">
+                                        <Badge variant="outline">{transaction.paymentMethod}</Badge>
+                                   </div>
                                    <div className="mt-2 md:mt-0 font-bold md:font-normal text-left md:text-right md:col-span-1">
                                          <span className="md:hidden font-semibold mr-2">Total:</span>
                                         Rp {transaction.total.toLocaleString("id-ID")}
                                    </div>
-                                    <div className="hidden md:flex justify-end items-center col-span-1">
-                                        <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
-                                    </div>
                                </div>
                             </AccordionTrigger>
                             <AccordionContent>
@@ -124,7 +158,7 @@ export default function TransactionsPage() {
                                         <p><strong>Total:</strong> Rp {transaction.total.toLocaleString("id-ID")}</p>
                                         <p><strong>Amount Paid:</strong> Rp {transaction.amountPaid.toLocaleString("id-ID")}</p>
                                         <p><strong>Change:</strong> Rp {transaction.change.toLocaleString("id-ID")}</p>
-                                        <p><strong>Items:</strong> {transaction.cart.length}</p>
+                                        <p><strong>Payment Method:</strong> {transaction.paymentMethod}</p>
                                    </div>
 
                                     <Table>
@@ -161,3 +195,5 @@ export default function TransactionsPage() {
     </div>
   );
 }
+
+    

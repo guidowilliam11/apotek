@@ -19,7 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Search, ArrowLeft, Loader2 } from "lucide-react";
+import { Search, ArrowLeft, Loader2, CreditCard, Landmark, Wallet } from "lucide-react";
 import { ProductCard } from "./components/product-card";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
@@ -49,6 +49,9 @@ type Product = {
   sku?: string;
 };
 
+export type PaymentMethod = 'Cash' | 'Card' | 'QRIS';
+
+
 export default function PosPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -60,6 +63,7 @@ export default function PosPage() {
   const [lastInputMethod, setLastInputMethod] = useState<LastInputMethod>('productClick');
   const [isCheckoutMode, setCheckoutMode] = useState(false);
   const [amountPaid, setAmountPaid] = useState(0);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Cash');
   const { toast } = useToast();
 
   const fetchProducts = async () => {
@@ -99,7 +103,8 @@ export default function PosPage() {
          setSelectedCartItem(updatedSelectedItem);
       }
     }
-  }, [cart, isCheckoutMode, selectedCartItem]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cart, isCheckoutMode]);
 
 
   const handleAddToCart = (product: Product) => {
@@ -189,6 +194,7 @@ export default function PosPage() {
         total,
         amountPaid,
         change,
+        paymentMethod,
     };
 
     const result = await processSale(saleData);
@@ -336,6 +342,10 @@ export default function PosPage() {
                 {isCheckoutMode && (
                     <>
                         <Separator />
+                         <div className="flex justify-between items-center text-primary">
+                            <span className="font-semibold">Payment Method</span>
+                             <Badge variant="outline" className="text-base">{paymentMethod}</Badge>
+                        </div>
                         <div className="flex justify-between text-primary">
                             <span className="font-semibold">Amount Paid</span>
                             <span>Rp {amountPaid.toLocaleString("id-ID")}</span>
@@ -349,6 +359,22 @@ export default function PosPage() {
               </div>
             </div>
         </Card>
+        
+        {isCheckoutMode && (
+             <Card>
+                <CardContent className="p-2 grid grid-cols-3 gap-2">
+                     <Button variant={paymentMethod === 'Cash' ? 'default' : 'outline'} onClick={() => setPaymentMethod('Cash')}>
+                        <Wallet className="mr-2 h-4 w-4"/> Cash
+                    </Button>
+                     <Button variant={paymentMethod === 'Card' ? 'default' : 'outline'} onClick={() => setPaymentMethod('Card')}>
+                        <CreditCard className="mr-2 h-4 w-4"/> Card
+                    </Button>
+                     <Button variant={paymentMethod === 'QRIS' ? 'default' : 'outline'} onClick={() => setPaymentMethod('QRIS')}>
+                        <Landmark className="mr-2 h-4 w-4"/> QRIS
+                    </Button>
+                </CardContent>
+            </Card>
+        )}
         
         <Keypad 
           selectedItem={selectedCartItem}
@@ -382,3 +408,5 @@ export default function PosPage() {
     </div>
   );
 }
+
+    

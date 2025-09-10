@@ -4,6 +4,7 @@
 import { db } from './client';
 import { collection, getDocs, writeBatch, doc, addDoc, query, where, getDoc, runTransaction, DocumentData } from 'firebase/firestore';
 import { products, inventoryData, receivablesData, payablesData, taxKeluaranData, taxMasukanData, recentSales, criticalStock, chartData } from './seed-data';
+import type { PaymentMethod } from '@/app/pos/page';
 
 export async function getProducts() {
     const productsCol = collection(db, 'products');
@@ -25,7 +26,7 @@ export async function addProduct(productData: Omit<any, 'id'>) {
     const productRef = collection(db, 'products');
 
     // Add to inventory collection
-    const inventoryDocRef = await addDoc(inventoryRef, {
+    await addDoc(inventoryRef, {
         ...productData,
     });
     
@@ -104,16 +105,45 @@ export async function getTransactions() {
     const transactionSnapshot = await getDocs(transactionsCol);
     const transactionList = transactionSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data(), date: doc.data().date.toDate() }));
     // Sort by date, newest first
-    return transactionList.sort((a, b) => b.date - a.date);
+    return transactionList.sort((a, b) => b.date.getTime() - a.date.getTime());
 }
 
-export async function processSale(saleData: { cart: any[], total: number, amountPaid: number, change: number }) {
+export async function processSale(saleData: { cart: any[], total: number, amountPaid: number, change: number, paymentMethod: PaymentMethod }) {
     try {
         await runTransaction(db, async (transaction) => {
             const productRefs: { ref: DocumentData; newStock: number, sku: string | undefined }[] = [];
             const inventoryRefs: { ref: DocumentData; newStock: number }[] = [];
+            
+            // 1. Prepare inventory lookups first, as they require an async query
+            const inventoryLookups = new Map<string, { newStock: number }>();
+            for (const item of saleData.cart) {
+                if (item.sku) {
+                    const productRef = doc(db, 'products', item.id);
+                    const productDoc = await transaction.get(productRef);
+                    if (productDoc.exists()) {
+                         const currentStock = productDoc.data().stock;
+                         const newStock = currentStock - item.quantity;
+                         inventoryLookups.set(item.sku, { newStock });
+                    }
+                }
+            }
+            
+            const inventoryQueryPromises = Array.from(inventoryLookups.keys()).map(sku => 
+                getDocs(query(collection(db, 'inventory'), where('sku', '==', sku)))
+            );
+            const inventorySnapshots = await Promise.all(inventoryQueryPromises);
 
-            // 1. Read all product documents first
+            for (const inventorySnapshot of inventorySnapshots) {
+                 if (!inventorySnapshot.empty) {
+                    const inventoryDocRef = inventorySnapshot.docs[0].ref;
+                    const sku = inventorySnapshot.docs[0].data().sku;
+                    const { newStock } = inventoryLookups.get(sku)!;
+                    inventoryRefs.push({ ref: inventoryDocRef, newStock });
+                }
+            }
+
+
+            // 2. Read all product documents and prepare updates
             for (const item of saleData.cart) {
                 const productRef = doc(db, 'products', item.id);
                 const productDoc = await transaction.get(productRef);
@@ -129,23 +159,9 @@ export async function processSale(saleData: { cart: any[], total: number, amount
                 }
 
                 productRefs.push({ ref: productRef, newStock, sku: productData.sku });
-                
-                // Also query for inventory documents to be updated
-                if (productData.sku) {
-                    const inventoryQuery = query(collection(db, 'inventory'), where('sku', '==', productData.sku));
-                    // We can't do a get in a transaction after a read, so we'll do it outside for the ref
-                    // But we can get the snapshot and then update inside the transaction
-                    const inventorySnapshot = await getDocs(inventoryQuery);
-                     if (!inventorySnapshot.empty) {
-                        const inventoryDocRef = inventorySnapshot.docs[0].ref;
-                        inventoryRefs.push({ ref: inventoryDocRef, newStock });
-                    } else {
-                         console.warn(`SKU ${productData.sku} not found in inventory for product ${productData.name}`);
-                    }
-                }
             }
 
-            // 2. Now perform all writes
+            // 3. Now perform all writes
             // Create a new transaction document
             const transactionRef = doc(collection(db, "transactions"));
             transaction.set(transactionRef, {
@@ -177,8 +193,9 @@ export async function seedDatabase() {
 
     // Seed products
     products.forEach(product => {
+      // Use the explicit ID if it exists, otherwise let Firestore generate one.
+      const docRef = product.id ? doc(db, 'products', product.id) : doc(collection(db, 'products'));
       const { id, ...productData } = product;
-      const docRef = doc(db, 'products', id);
       batch.set(docRef, productData);
     });
 
@@ -225,9 +242,9 @@ export async function seedDatabase() {
     });
     
     // Seed chart data
-    chartData.forEach((item, index) => {
-        const docRef = doc(db, 'chartData', `month-${index + 1}`);
-        batch.set(docRef, { ...item, order: index });
+    chartData.forEach((item) => {
+        const docRef = doc(collection(db, 'chartData'));
+        batch.set(docRef, item);
     });
 
 
@@ -239,3 +256,5 @@ export async function seedDatabase() {
     return { success: false, message: `Error seeding database: ${errorMessage}` };
   }
 }
+
+    
