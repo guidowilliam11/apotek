@@ -170,7 +170,7 @@ export default function PosPage() {
               </div>
             </div>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 overflow-y-auto flex-grow p-6 pt-0">
+          <CardContent className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 overflow-y-auto p-6 pt-0">
             {filteredProducts.map((product) => (
               <div key={product.id} onClick={() => handleAddToCart(product)}>
                 <ProductCard product={product} />
