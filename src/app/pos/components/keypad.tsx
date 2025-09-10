@@ -3,8 +3,6 @@
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Label } from "@/components/ui/label";
 import { useState, useEffect } from 'react';
 import type { CartItem } from '../page';
 import { X } from "lucide-react";
@@ -15,109 +13,107 @@ interface KeypadProps {
     onRemoveItem: (id: string) => void;
 }
 
-type ActiveInput = 'qty' | 'discount';
+type ActiveInput = 'qty' | 'discount' | 'price';
 
 export function Keypad({ selectedItem, onUpdateItem, onRemoveItem }: KeypadProps) {
     const [inputValue, setInputValue] = useState('');
     const [activeInput, setActiveInput] = useState<ActiveInput>('qty');
-    const [isPopoverOpen, setPopoverOpen] = useState(false);
-
 
     useEffect(() => {
         if (selectedItem) {
-            setInputValue(activeInput === 'qty' ? selectedItem.quantity.toString() : selectedItem.discount.toString());
+            switch (activeInput) {
+                case 'qty':
+                    setInputValue(selectedItem.quantity.toString());
+                    break;
+                case 'discount':
+                    setInputValue(selectedItem.discount.toString());
+                    break;
+                case 'price':
+                    setInputValue(selectedItem.price.toString());
+                    break;
+                default:
+                    setInputValue('');
+            }
         } else {
             setInputValue('');
         }
     }, [selectedItem, activeInput]);
-
+    
     const handleInput = (value: string) => {
-        setInputValue(prev => {
-            if(prev === '0' && value !== '.') return value;
-            return prev + value;
-        });
+        const newInputValue = inputValue + value;
+        setInputValue(newInputValue);
+        applyChange(newInputValue);
     };
 
-    const handleClear = () => setInputValue('');
-    const handleBackspace = () => setInputValue(prev => prev.slice(0, -1));
-
+    const handleClear = () => {
+        setInputValue('');
+        applyChange('0');
+    };
+    
+    const handleBackspace = () => {
+        const newInputValue = inputValue.slice(0, -1);
+        setInputValue(newInputValue);
+        applyChange(newInputValue || '0');
+    };
+    
     const applyChange = (value: string) => {
         if (!selectedItem) return;
-        const numericValue = parseFloat(value);
+        const numericValue = parseInt(value, 10);
         if (isNaN(numericValue)) return;
 
-        if (activeInput === 'qty') {
-            const newQuantity = Math.min(Math.max(0, numericValue), selectedItem.stock);
-            if(newQuantity === 0) {
-                 onRemoveItem(selectedItem.id);
-            } else {
-                onUpdateItem(selectedItem.id, { quantity: newQuantity });
-            }
-        } else {
-            onUpdateItem(selectedItem.id, { discount: Math.max(0, numericValue) });
-            setPopoverOpen(false); // Close popover after setting discount
+        switch (activeInput) {
+            case 'qty':
+                const newQuantity = Math.min(Math.max(0, numericValue), selectedItem.stock);
+                if (newQuantity === 0) {
+                    onRemoveItem(selectedItem.id);
+                } else {
+                    onUpdateItem(selectedItem.id, { quantity: newQuantity });
+                }
+                break;
+            case 'discount':
+                onUpdateItem(selectedItem.id, { discount: Math.max(0, Math.min(100, numericValue)) });
+                break;
+            case 'price':
+                 onUpdateItem(selectedItem.id, { price: Math.max(0, numericValue) });
+                break;
         }
     };
     
-    const handleDiscountPopoverSubmit = () => {
-        applyChange(inputValue);
-        setPopoverOpen(false);
-    }
-
-    const keypadButtons = [
-        '1', '2', '3', 
-        '4', '5', '6', 
-        '7', '8', '9', 
-        'C', '0'
-    ];
-
     const handleButtonClick = (btn: string) => {
         if (!selectedItem) return;
-
+        
         if (btn === 'C') {
             handleClear();
             return;
         }
         
-        let newInputValue = inputValue;
+        // Always start with a new number if an input is focused, or append otherwise
+        let newInputValue = (document.activeElement?.tagName === "INPUT" || inputValue === "0") ? btn : inputValue + btn;
+        
         if(document.activeElement?.tagName === "INPUT"){
-           newInputValue = btn;
            (document.activeElement as HTMLInputElement).blur();
-        } else {
-           newInputValue += btn;
         }
 
-        const numericValue = parseInt(newInputValue, 10);
-        if(!isNaN(numericValue)){
-            if (activeInput === 'qty') {
-                const newQuantity = Math.min(Math.max(1, numericValue), selectedItem.stock);
-                onUpdateItem(selectedItem.id, { quantity: newQuantity });
-                setInputValue(newQuantity.toString());
-            } else {
-                setInputValue(newInputValue);
-            }
-        }
+        setInputValue(newInputValue);
+        applyChange(newInputValue);
     }
     
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
-            if(!selectedItem) return;
+            if(!selectedItem || (event.target as HTMLElement).tagName === 'INPUT') return;
             
             if (event.key >= '0' && event.key <= '9') {
-                handleButtonClick(event.key);
+                handleInput(event.key);
             } else if (event.key === 'Backspace') {
                 handleBackspace();
-                const newQuantity = Math.max(1, parseInt(inputValue.slice(0, -1), 10) || 1);
-                 if (activeInput === 'qty') {
-                    onUpdateItem(selectedItem.id, { quantity: newQuantity });
-                 }
-            } else if (event.key === 'Enter') {
-                applyChange(inputValue);
             } else if (event.key.toLowerCase() === 'c') {
                 handleClear();
-                 if (activeInput === 'qty') {
-                    onUpdateItem(selectedItem.id, { quantity: 1 });
-                 }
+            } else if(event.key === 'q') {
+                setActiveInput('qty');
+            } else if(event.key === 'd') {
+                setActiveInput('discount');
+            } else if(event.key === 'p') {
+                setActiveInput('price');
             }
         };
 
@@ -125,44 +121,38 @@ export function Keypad({ selectedItem, onUpdateItem, onRemoveItem }: KeypadProps
         return () => {
             window.removeEventListener('keydown', handleKeyDown);
         };
-    }, [selectedItem, inputValue, activeInput]);
+    }, [selectedItem, inputValue, activeInput, onUpdateItem, onRemoveItem]);
     
 
     return (
         <div className="grid grid-cols-4 gap-2">
-             <Button variant={activeInput === 'qty' ? 'default' : 'outline'} onClick={() => setActiveInput('qty')} className="col-span-2" disabled={!selectedItem}>
+            <Button variant={activeInput === 'qty' ? 'default' : 'outline'} onClick={() => setActiveInput('qty')} className="col-span-1" disabled={!selectedItem}>
                 Qty
             </Button>
-            <Popover open={isPopoverOpen} onOpenChange={setPopoverOpen}>
-                <PopoverTrigger asChild>
-                    <Button variant={activeInput === 'discount' ? 'default' : 'outline'} onClick={() => setActiveInput('discount')} className="col-span-2" disabled={!selectedItem}>
-                        Discount (%)
-                    </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-64 p-4" align="end">
-                    <div className="grid gap-4">
-                        <div className="space-y-2">
-                            <h4 className="font-medium leading-none">Set Discount</h4>
-                            <p className="text-sm text-muted-foreground">
-                                Enter a discount percentage for {selectedItem?.name}.
-                            </p>
-                        </div>
-                        <div className="grid gap-2">
-                            <Label htmlFor="discount">Discount (%)</Label>
-                            <Input id="discount" type="number" value={inputValue} onChange={(e) => setInputValue(e.target.value)} placeholder="e.g. 10" />
-                        </div>
-                        <Button onClick={handleDiscountPopoverSubmit}>Apply Discount</Button>
-                    </div>
-                </PopoverContent>
-            </Popover>
+            <Button variant={activeInput === 'discount' ? 'default' : 'outline'} onClick={() => setActiveInput('discount')} className="col-span-1" disabled={!selectedItem}>
+                Disc
+            </Button>
+            <Button variant={activeInput === 'price' ? 'default' : 'outline'} onClick={() => setActiveInput('price')} className="col-span-1" disabled={!selectedItem}>
+                Price
+            </Button>
+             <Input 
+                value={inputValue} 
+                onChange={(e) => {
+                    setInputValue(e.target.value);
+                    applyChange(e.target.value);
+                }}
+                className="col-span-1 text-right"
+                disabled={!selectedItem}
+                placeholder={activeInput}
+            />
 
-            {keypadButtons.map((btn) => (
-                <Button key={btn} variant="outline" onClick={() => handleButtonClick(btn)} disabled={!selectedItem}>
+            {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0'].map((btn) => (
+                <Button key={btn} variant="outline" className="h-12 text-lg" onClick={() => handleButtonClick(btn)} disabled={!selectedItem}>
                     {btn}
                 </Button>
             ))}
-             <Button variant="outline" onClick={handleBackspace} disabled={!selectedItem}>
-                <X className="h-4 w-4" />
+             <Button variant="outline" className="h-12" onClick={handleBackspace} disabled={!selectedItem}>
+                <X className="h-5 w-5" />
             </Button>
         </div>
     );

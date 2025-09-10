@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -6,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -26,7 +26,7 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Keypad } from "./components/keypad";
 
-type CartItem = {
+export type CartItem = {
   id: string;
   name: string;
   price: number;
@@ -113,7 +113,6 @@ export default function PosPage() {
 
   return (
     <div className="grid flex-1 grid-cols-12 gap-4 p-4 md:gap-8 md:p-8 h-screen overflow-hidden">
-      {/* Product Selection Area */}
       <div className="col-span-12 md:col-span-7 lg:col-span-8 flex flex-col h-full">
         <Card className="flex-grow flex flex-col">
           <CardHeader>
@@ -144,7 +143,7 @@ export default function PosPage() {
               </div>
             </div>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 overflow-y-auto flex-grow">
+          <CardContent className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 overflow-y-auto flex-grow p-6 pt-0">
             {filteredProducts.map((product) => (
               <div key={product.id} onClick={() => handleAddToCart(product)}>
                 <ProductCard product={product} />
@@ -153,8 +152,6 @@ export default function PosPage() {
           </CardContent>
         </Card>
       </div>
-
-      {/* Cart and Keypad Area */}
       <div className="col-span-12 md:col-span-5 lg:col-span-4 flex flex-col gap-4 h-full">
         <Card className="flex flex-col flex-grow">
           <CardHeader>
