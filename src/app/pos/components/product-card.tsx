@@ -1,14 +1,13 @@
 import Image from "next/image";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus } from "lucide-react";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 type Product = {
   id: string;
   name: string;
   price: number;
   category: string;
-  image: string;
+  image: string | null;
   hint: string;
 };
 
@@ -16,20 +15,53 @@ interface ProductCardProps {
   product: Product;
 }
 
+const getCategoryColor = (category: string) => {
+  switch (category) {
+    case "Pain Relief":
+      return "bg-blue-100";
+    case "Antibiotics":
+      return "bg-red-100";
+    case "Vitamins":
+      return "bg-yellow-100";
+    case "Cold & Flu":
+      return "bg-green-100";
+    case "First Aid":
+      return "bg-purple-100";
+    case "Digestion":
+      return "bg-indigo-100";
+    case "Skincare":
+      return "bg-pink-100";
+    default:
+      return "bg-gray-100";
+  }
+};
+
+const getInitials = (name: string) => {
+    return name.split(' ').map(word => word[0]).join('').substring(0, 2).toUpperCase();
+}
+
 export function ProductCard({ product }: ProductCardProps) {
   return (
-    <Card className="flex flex-col">
-      <CardHeader className="p-2">
-        <div className="aspect-square relative">
-            <Image
-                src={product.image}
-                alt={product.name}
-                fill
-                className="rounded-md object-cover"
-                data-ai-hint={product.hint}
-            />
+    <Card className="flex flex-col cursor-pointer hover:shadow-lg transition-shadow">
+      <div className="p-2">
+        <div className={`aspect-square relative flex items-center justify-center rounded-md ${getCategoryColor(product.category)}`}>
+            {product.image ? (
+                <Image
+                    src={product.image}
+                    alt={product.name}
+                    fill
+                    className="rounded-md object-cover"
+                    data-ai-hint={product.hint}
+                />
+            ) : (
+                <Avatar className="h-16 w-16">
+                    <AvatarFallback className="text-xl font-bold bg-transparent">
+                        {getInitials(product.name)}
+                    </AvatarFallback>
+                </Avatar>
+            )}
         </div>
-      </CardHeader>
+      </div>
       <CardContent className="p-2 flex-grow">
         <h3 className="text-sm font-semibold">{product.name}</h3>
         <p className="text-xs text-muted-foreground">{product.category}</p>
@@ -38,9 +70,6 @@ export function ProductCard({ product }: ProductCardProps) {
         <p className="font-semibold text-sm">
           Rp {product.price.toLocaleString("id-ID")}
         </p>
-        <Button size="icon" variant="outline" className="h-8 w-8">
-            <Plus className="h-4 w-4"/>
-        </Button>
       </CardFooter>
     </Card>
   );

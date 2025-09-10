@@ -86,7 +86,7 @@ export const products = [
     name: "Vitamin C 1000mg",
     price: 85000,
     category: "Vitamins",
-    image: "https://picsum.photos/seed/med3/400/400",
+    image: null,
     hint: "vitamins supplement"
   },
   {
@@ -118,7 +118,7 @@ export const products = [
     name: "Antacid Tablets",
     price: 22000,
     category: "Digestion",
-    image: "https://picsum.photos/seed/med7/400/400",
+    image: null,
     hint: "tablets medicine"
   },
   {
