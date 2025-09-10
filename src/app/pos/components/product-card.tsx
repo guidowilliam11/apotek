@@ -67,11 +67,11 @@ export function ProductCard({ product }: ProductCardProps) {
             </Badge>
         </div>
       </div>
-      <CardContent className="p-2 flex-grow">
+      <CardContent className="p-2">
         <h3 className="text-sm font-semibold">{product.name}</h3>
         <p className="text-xs text-muted-foreground">{product.category}</p>
       </CardContent>
-      <CardFooter className="p-2 flex justify-between items-center">
+      <CardFooter className="p-2 flex justify-between items-center mt-auto">
         <p className="font-semibold text-sm">
           Rp {product.price.toLocaleString("id-ID")}
         </p>
