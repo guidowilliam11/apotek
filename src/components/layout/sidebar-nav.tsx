@@ -62,7 +62,7 @@ export function SidebarNav() {
                 <span className="text-lg font-semibold group-data-[collapsible=icon]:hidden">Apotek Kharista</span>
             </Link>
         </div>
-        <SidebarTrigger className="group-data-[collapsible=offcanvas]:hidden md:flex" />
+        <SidebarTrigger />
       </SidebarHeader>
       <SidebarContent className="p-2">
         <SidebarMenu>
@@ -125,13 +125,15 @@ export function SidebarNav() {
                 >
                   <div className="flex items-center gap-2">
                     <Users />
-                    <span>Accounts</span>
+                    <span className="group-data-[collapsible=icon]:hidden">Accounts</span>
                   </div>
-                  <ChevronDown
-                    className={`h-4 w-4 transition-transform group-data-[collapsible=icon]:hidden ${
-                      isAccountsOpen ? "rotate-180" : ""
-                    }`}
-                  />
+                  <span className="group-data-[collapsible=icon]:hidden">
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${
+                        isAccountsOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </span>
                 </SidebarMenuButton>
               </CollapsibleTrigger>
             </SidebarMenuItem>
