@@ -54,13 +54,15 @@ export function SidebarNav() {
   return (
     <>
       <SidebarHeader className="p-4 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="h-10 w-10 text-primary">
-            <HeartPulse className="h-6 w-6" />
-          </Button>
-          <span className="text-lg font-semibold group-data-[collapsible=icon]:hidden">Apotek Ku</span>
-        </Link>
-         <SidebarTrigger className="group-data-[collapsible=offcanvas]:hidden md:flex" />
+        <div className="flex items-center gap-2">
+            <Link href="/" className="flex items-center gap-2">
+                <Button variant="ghost" size="icon" className="h-10 w-10 text-primary">
+                    <HeartPulse className="h-6 w-6" />
+                </Button>
+                <span className="text-lg font-semibold group-data-[collapsible=icon]:hidden">Apotek Kharista</span>
+            </Link>
+        </div>
+        <SidebarTrigger className="group-data-[collapsible=offcanvas]:hidden md:flex" />
       </SidebarHeader>
       <SidebarContent className="p-2">
         <SidebarMenu>

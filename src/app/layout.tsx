@@ -5,7 +5,7 @@ import { SidebarNav } from "@/components/layout/sidebar-nav";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Apotek Ku",
+  title: "Apotek Kharista",
   description: "A comprehensive pharmacy management system.",
 };
 
